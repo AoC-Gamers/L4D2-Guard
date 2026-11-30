@@ -1,5 +1,10 @@
 "Phrases"
 {
+	"Prefix"
+	{
+		"sv"		"[{olive}Lilac{default}]"
+	}
+
 	"welcome_msg"
 	{
 		"sv"		"Denna server är säkrad av Little Anti-Cheat {1}"

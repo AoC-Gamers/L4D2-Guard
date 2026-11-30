@@ -1,5 +1,10 @@
 "Phrases"
 {
+        "Prefix"
+        {
+                "de"                "[{olive}Lilac{default}]"
+        }
+
         "welcome_msg"
         {
                 "#format"        "{1:s}"

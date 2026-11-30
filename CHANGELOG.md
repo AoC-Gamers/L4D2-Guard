@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Corregido
+
+- Todos los idiomas incluidos definen la frase `Prefix` con el mismo texto y colores de Lilac.
+
 ### Desarrollo
 
 - Make y GitHub Actions comparten el flujo de compilación y validación del ZIP instalable.

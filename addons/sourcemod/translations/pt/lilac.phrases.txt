@@ -1,5 +1,10 @@
 "Phrases"
 {
+	"Prefix"
+	{
+		"pt"		"[{olive}Lilac{default}]"
+	}
+
 	"welcome_msg"
 	{
 		"pt"		"Este servidor é protegido pelo Little Anti-Cheat {1}"
