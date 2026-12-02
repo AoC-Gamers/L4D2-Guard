@@ -2,9 +2,15 @@
 
 ## Unreleased
 
-### Corregido
+### Cambiado
 
-- Todos los idiomas incluidos definen la frase `Prefix` con el mismo texto y colores de Lilac.
+- Identidad visible L4D2 Guard con atribución a Little Anti-Cheat (Lilac). Las traducciones comparten el nuevo prefijo y mantienen sus colores.
+- Carga exclusiva en Left 4 Dead 2. Se retiraron las rutas y los detectores inactivos en ese juego, incluida la sanción por ángulos inválidos. El parche de ángulos sigue disponible.
+- API v1 de L4D2 Guard para Aimbot y Aimlock. El aviso lleva `accountId`, `client`, tipo e ID de detección. El tick y el diagnóstico se consultan por ID. La instantánea permite recuperar seguimientos activos al cargar tarde. `l4d2_guard.smx` reemplaza a `lilac.smx` y registra la biblioteca `l4d2_guard`.
+
+- Los comandos, las ConVars, el registro y las traducciones usan el nombre L4D2 Guard. El instalador traslada las opciones de la configuración anterior.
+- `sm_guard` reúne los comandos de consola `status`, `banlen`, `bhop` y `datefmt`.
+- Se retiró la detección de lerp en cero o por debajo del mínimo. El límite de interpolación alta sigue disponible.
 
 ### Desarrollo
 

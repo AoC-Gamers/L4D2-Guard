@@ -1,0 +1,116 @@
+"Phrases"
+{
+	"Prefix"
+	{
+		"tr"		"[{olive}L4D2 Guard{default}]"
+	}
+
+	"welcome_msg"
+	{
+		"#format"	"{1:s}"
+		"tr"		"Bu sunucu L4D2 Guard {1} tarafından korunmaktadır"
+	}
+
+	"kick_query_failure"
+	{
+		"tr"		"Hata: Query yanıtı hatası, bu sorun devam ederse lütfen oyununuzu yeniden başlatın"
+	}
+
+	"kick_interp_exploit"
+	{
+		"#format"	"{1:.0f},{2:d},{3:.3f}"
+		"tr"		"Exploit Algılandı: Interp çok yüksek (en fazla {1}ms / {2}ms). Lütfen cl_interp değerinizi {3} veya daha düşük bir değere ayarlayın"
+	}
+
+	"tban_ping_high"
+	{
+		"#format"	"{1:.0f},{2:d}"
+		"tr"		"Pinginiz çok yüksek (en fazla {1} / {2})"
+	}
+
+	"kick_ban_generic"
+	{
+		"tr"		"Bu sunucudan yasaklandınız"
+	}
+
+	"ban_chat_clear"
+	{
+		"tr"		"Chat-Clear Algılandı"
+	}
+
+	"ban_convar"
+	{
+		"tr"		"Geçersiz ConVar Tespit Edildi"
+	}
+
+	"ban_bhop"
+	{
+		"tr"		"Bhop Algılandı"
+	}
+
+	"ban_aimbot"
+	{
+		"tr"		"Aimbot Algılandı"
+	}
+
+	"ban_aimlock"
+	{
+		"tr"		"Aimlock Algılandı"
+	}
+
+	"ban_macro"
+	{
+		"tr"		"Makro Algılandı"
+	}
+
+	"kick_macro"
+	{
+		"#format"	"{1:s}"
+		"tr"		"{1} Bu sunucuda makroya izin verilmiyor"
+	}
+
+	"chat_invalid_characters"
+	{
+		"tr" 		"Sohbet mesajınız engellendi (Nedeni: Geçersiz Karakterler)."
+	}
+
+	"chat_wide_char_spam"
+	{
+		"tr"		"Sohbet mesajınız engellendi (Nedeni: Geniş Karakterli Spam)."
+	}
+
+	"kick_bad_name"
+	{
+		"tr"		"Adınız geçersiz karakterler içeriyor, lütfen adınızı değiştirin"
+	}
+
+	"ban_name_newline"
+	{
+		"tr"		"Adınızda Yeni Satır Algılandı"
+	}
+
+	"admin_chat_warning_generic"
+	{
+		"tr"		"{1} adlı oyuncunun '{2}' kullandığından şüpheleniliyor (Tespit sayısı: {3})"
+	}
+
+	"chat_ping_recovered"
+	{
+		"tr"		"Ping değerin normale döndü. Bir takıma yeniden katılabilirsin."
+	}
+
+	"chat_ping_warning"
+	{
+		"tr"		"Ping değerin yüksek kalırsa {1} saniye sonra sunucudan atılacaksın ({2} ms / en fazla {3} ms)."
+	}
+
+	"chat_macro_warning"
+	{
+		"tr"		"Makro kullanımına izin verilmez."
+	}
+
+	"chat_macro_detected"
+	{
+		"tr"		"{1} adlı oyuncu için çok fazla {2} makrosu tespit ediliyor."
+	}
+}

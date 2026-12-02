@@ -31,9 +31,9 @@ repositorio. Las variables se pueden pasar a Make o heredar del entorno.
 El [mapa de paquete](../../scripts/package/package-map.json) declara los
 entrypoints, sus destinos y los archivos que acompañan a cada plugin.
 
-- `lilac.sp` → `addons/sourcemod/plugins/lilac.smx`
+- `l4d2_guard.sp` → `addons/sourcemod/plugins/l4d2_guard.smx`
 
-Consulta los términos y la autoría de Little Anti-Cheat en el encabezado de `lilac.sp` y el texto GPL en `LICENSE`.
+Consulta la atribución a Little Anti-Cheat y los términos de licencia en el encabezado de `l4d2_guard.sp` y en `LICENSE`. La revisión asociada al artefacto contiene el árbol de fuentes completo para compilarlo.
 El ZIP incluye las fuentes SourcePawn de producto, los recursos seleccionados, el
 README y los textos legales disponibles. El mapa, las guías técnicas y el log de
 compilación se consultan por separado.
@@ -41,16 +41,43 @@ compilación se consultan por separado.
 ## Dependencias
 
 El build utiliza los includes de SourceMod y los que están versionados en
-`addons/sourcemod/scripting/include/`. Consulta [Integraciones de Little Anti-Cheat](../detections/README.md)
+`addons/sourcemod/scripting/include/`. Consulta [Integraciones de L4D2 Guard](../detections/README.md)
 para los proveedores del juego y los requisitos de ejecución.
 
 Los mensajes de chat usan `colors.inc` 1.3.2, de exvel con ediciones de
 Popoklopsi, Powerlord y Bara. El include está disponible en el árbol de
 fuentes para compilar el plugin.
 
+L4D2 Guard usa los stocks de Left4DHooks para consultar equipos, pasar a
+espectadores y obtener el arma activa. Los includes de Left4DHooks y sus
+avisos están en el árbol de fuentes. En ejecución bastan las APIs de
+SourceMod y SDKTools que llaman esos stocks.
+
+### Proveedores opcionales
+
+Los includes se guardan en `addons/sourcemod/scripting/include/` para
+compilar L4D2 Guard. En ejecución cada proveedor sigue siendo opcional.
+
+| Include | Fuente |
+| --- | --- |
+| `sourcebans.inc` | [SourceBans clásico](https://github.com/GameConnect/sourcebansv1/blob/7985b5c80a3860d698cfb69797a02f98aa7cb60a/game_upload/addons/sourcemod/scripting/include/sourcebans.inc) |
+| `sourcebanspp.inc` | [SourceBans++ 1.8.4](https://github.com/sbpp/sourcebans-pp/blob/e2a5818528204226f2d9dfd9a1d99badcf62cda5/game/addons/sourcemod/scripting/include/sourcebanspp.inc) |
+| `materialadmin.inc` | [SourceBans Material Admin](https://github.com/SB-MaterialAdmin/NewServer/blob/b8312f6819927d477461ded65b96ce404a3262ab/addons/sourcemod/scripting/include/materialadmin.inc) |
+| `sourceirc.inc` | [SourceIRC](https://github.com/Azelphur/SourceIRC/blob/f98ed0cb77eb5ca08278d8063651962adf2bb1b7/scripting/include/sourceirc.inc) |
+| `bansystem_access.inc` | API de Access del checkout de BanSystem SourcePawn |
+
+El include de SourceBans++ omite su declaración duplicada de `SBBanPlayer`
+si ya se incluyó SourceBans clásico. La copia de `sourceirc.inc` añade
+`IRC_MsgFlaggedChannels` a su registro de natives opcionales.
+
+Las revisiones indicadas de SourceBans, SourceBans++, Material Admin y SourceIRC
+publican sus natives junto con la biblioteca que detecta Guard. Para los bans
+por BanSystem, Access debe exponer `BSAccess_RequestL4D2GuardBan`. Las versiones
+anteriores de Access ya registraban la biblioteca `bansystem_access`.
+
 ## Pruebas
 
-Usa `make test-ci` para la regresión del banner de inicio. `make build-smx` ejecuta la misma prueba mediante `check-startup-print`.
+Usa `make test-ci` para probar el banner de inicio, la restricción de carga a Left 4 Dead 2, el parche de ángulos y el contrato de eventos y snapshot de L4D2 Guard. `make build-smx` también ejecuta estas pruebas.
 
 ## CI
 

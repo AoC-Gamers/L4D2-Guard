@@ -13,8 +13,8 @@ case "$TAG_NAME" in
   v*)
     component="sourcemod"
     version="${TAG_NAME#v}"
-    basename="little-anti-cheat-${version}"
-    release_name="Little Anti-Cheat ${version}"
+    basename="l4d2-guard-${version}"
+    release_name="L4D2 Guard ${version}"
     ;;
   *)
     echo "Unsupported release tag '$TAG_NAME'. Use vX.Y.Z." >&2

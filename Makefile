@@ -19,7 +19,7 @@ SMX_BUILD_DIR ?= .build/smx
 SMX_PACKAGE_DIR ?= .build/package-smx
 SMX_COMPILE_LOG ?= .build/build-smx-compile.log
 SOURCEMOD_ARTIFACT_DIR ?= dist/sourcemod/artifact
-RELEASE_BASENAME ?= little-anti-cheat-local
+RELEASE_BASENAME ?= l4d2-guard-local
 RUN = cd "$(ROOT_DIR)" && $(PYTHON)
 
 .PHONY: help stage-smx deps-smx build-smx package-smx validate-artifact release clean clean-all

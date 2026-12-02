@@ -1,4 +1,4 @@
-# Documentación de Little Anti-Cheat
+# Documentación de L4D2 Guard
 
 - [Detecciones, compatibilidad e integración](detections/README.md)
 - [Notas del autor original](project/README.md)

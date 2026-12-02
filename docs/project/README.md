@@ -1,4 +1,4 @@
-# Original Notes
+# Notas de J_Tanzanite sobre Little Anti-Cheat
 
 Este documento conserva las notas finales publicadas por el autor original del proyecto antes de que el repositorio quedara archivado.
 

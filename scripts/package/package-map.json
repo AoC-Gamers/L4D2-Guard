@@ -2,7 +2,7 @@
   "build": {
     "plugins": {
       "root": [
-        "lilac"
+        "l4d2_guard"
       ]
     }
   },
@@ -11,14 +11,14 @@
       "sourcemod": {
         "scripting": {
           "files": [
-            "lilac.sp"
+            "l4d2_guard.sp"
           ],
           "dirs": [
-            "lilac"
+            "l4d2_guard"
           ],
           "include": {
             "files": [
-              "lilac.inc"
+              "l4d2_guard.inc"
             ]
           }
         },

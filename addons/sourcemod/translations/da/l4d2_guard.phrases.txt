@@ -1,0 +1,116 @@
+"Phrases"
+{
+	"Prefix"
+	{
+		"da"		"[{olive}L4D2 Guard{default}]"
+	}
+
+	"welcome_msg"
+	{
+		"#format"	"{1:s}"
+		"da"		"Denne server er beskyttet af L4D2 Guard {1}"
+	}
+
+	"kick_query_failure"
+	{
+		"da"		"Fejl: Forespørgelsen fejlede, genstart dit spil hvis dette problem opstår igen"
+	}
+
+	"kick_interp_exploit"
+	{
+		"#format"	"{1:.0f},{2:d},{3:.3f}"
+		"da"		"Exploit opdaget: Din interp er for høj ({1}ms / {2}ms max). Venlist sæt din cl_interp tilbage til {3} eller lavere"
+	}
+
+	"tban_ping_high"
+	{
+		"#format"	"{1:.0f},{2:d}"
+		"da"		"Din ping er for høj ({1} / {2} max)"
+	}
+
+	"kick_ban_generic"
+	{
+		"da"		"Du er blevet banned fra denne server"
+	}
+
+	"ban_chat_clear"
+	{
+		"da"		"Chat-Clear Opdaget"
+	}
+
+	"ban_convar"
+	{
+		"da"		"Ugyldig ConVar Opdaget"
+	}
+
+	"ban_bhop"
+	{
+		"da"		"Bhop Opdaget"
+	}
+
+	"ban_aimbot"
+	{
+		"da"		"Aimbot Opdaget"
+	}
+
+	"ban_aimlock"
+	{
+		"da"		"Aimlock Opdaget"
+	}
+
+	"ban_macro"
+	{
+		"da"		"Macro Opdaget"
+	}
+
+	"kick_macro"
+	{
+		"#format"	"{1:s}"
+		"da"		"{1} Macro er ikke tilladt på denne server"
+	}
+
+	"chat_invalid_characters"
+	{
+		"da" 		"Din chat besked er blevet blokeret (Årsag: Ugyldige karakterer)"
+	}
+
+	"chat_wide_char_spam"
+	{
+		"da"		"Din chat besked er blevet blokeret (Årsag: Wide-Char Spam)"
+	}
+
+	"kick_bad_name"
+	{
+		"da"		"Dit navn indeholder ugyldige karakterer, venligst ændre dit navn"
+	}
+
+	"ban_name_newline"
+	{
+		"da"		"Navn Newlines Opdaget"
+	}
+
+	"admin_chat_warning_generic"
+	{
+		"da"		"{1} mistænkes for at bruge '{2}' (Antal registreringer: {3})"
+	}
+
+	"chat_ping_recovered"
+	{
+		"da"		"Din ping er normal igen. Du kan slutte dig til et hold igen."
+	}
+
+	"chat_ping_warning"
+	{
+		"da"		"Du bliver smidt ud om {1} sekunder, hvis din ping forbliver for høj ({2} ms / maks. {3} ms)."
+	}
+
+	"chat_macro_warning"
+	{
+		"da"		"Makroer er ikke tilladt."
+	}
+
+	"chat_macro_detected"
+	{
+		"da"		"{1} har for mange registreringer af makroen {2}."
+	}
+}

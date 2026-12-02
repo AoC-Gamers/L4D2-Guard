@@ -1,0 +1,85 @@
+"Phrases"
+{
+	"Prefix"
+	{
+		"fr"		"[{olive}L4D2 Guard{default}]"
+	}
+
+	"welcome_msg"
+	{
+		"#format"	"{1:s}"
+		"fr"		"Ce serveur est protégé par L4D2 Guard {1}"
+	}
+
+	"kick_query_failure"
+	{
+		"fr"		"Erreur: Echec de la réponse à une requète, redémarrez votre jeu si cette erreur persiste"
+	}
+
+	"kick_interp_exploit"
+	{
+		"#format"	"{1:.0f},{2:d},{3:.3f}"
+		"fr"		"Exploit détecté: Votre interp est trop élevé ({1}ms / {2}ms max). Fixez votre cl_interp à {3} ou moins"
+	}
+
+	"tban_ping_high"
+	{
+		"#format"	"{1:.0f},{2:d}"
+		"fr"		"Votre ping est trop élevé ({1} / {2} max)"
+	}
+
+	"kick_ban_generic"
+	{
+		"fr"		"Vous avez été bannis du serveur"
+	}
+
+	"ban_chat_clear"
+	{
+		"fr"		"Suppression du chat détecté (chat-clear)"
+	}
+
+	"ban_convar"
+	{
+		"fr"		"ConVar invalide détecté"
+	}
+
+	"ban_bhop"
+	{
+		"fr"		"Bhop détecté"
+	}
+
+	"ban_aimbot"
+	{
+		"fr"		"Aimbot détecté"
+	}
+
+	"ban_aimlock"
+	{
+		"fr"		"Aimlock détecté"
+	}
+
+	"admin_chat_warning_generic"
+	{
+		"fr"		"{1} est soupçonné d’utiliser « {2} » (Détections : {3})"
+	}
+
+	"chat_ping_recovered"
+	{
+		"fr"		"Ton ping est revenu à la normale. Tu peux rejoindre une équipe."
+	}
+
+	"chat_ping_warning"
+	{
+		"fr"		"Tu seras expulsé dans {1} secondes si ton ping reste trop élevé ({2} ms / {3} ms max.)."
+	}
+
+	"chat_macro_warning"
+	{
+		"fr"		"Les macros sont interdites."
+	}
+
+	"chat_macro_detected"
+	{
+		"fr"		"{1} accumule trop de détections liées à la macro {2}."
+	}
+}

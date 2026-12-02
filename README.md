@@ -1,10 +1,12 @@
-# Little Anti-Cheat
+# L4D2 Guard
 
-Plugin anti-trampas para juegos del motor Source. Este fork mantiene el trabajo original de **J_Tanzanite**, con foco en Left 4 Dead 2.
+Anticheat para servidores de Left 4 Dead 2 con SourceMod, basado en [Little Anti-Cheat (Lilac)](https://github.com/J-Tanzanite/Little-Anti-Cheat), obra original de **J_Tanzanite**. AoC-Gamers adaptó el plugin a Left 4 Dead 2 el 1 de diciembre de 2026. El proyecto conserva la licencia GPL y los avisos de autoría originales.
 
 ## Instalación
 
-Instala SourceMod y extrae el ZIP de [GitHub Releases](https://github.com/AoC-Gamers/Little-Anti-Cheat/releases) en el directorio del juego. El paquete incluye el plugin, las traducciones y el include público.
+Instala SourceMod y extrae el ZIP de L4D2 Guard correspondiente a tu versión desde [GitHub Releases](https://github.com/AoC-Gamers/L4D2-Guard/releases) en el directorio del juego. El paquete incluye el plugin, las traducciones y el include público.
+
+El paquete contiene `addons/sourcemod/plugins/l4d2_guard.smx`. El instalador AoC lo coloca en `plugins/anticheat`. Las integraciones usan [L4D2 Guard API v1](docs/detections/README.md#l4d2-guard-api-v1).
 
 Consulta [detecciones, compatibilidad e integración](docs/detections/README.md) y las [notas del autor original](docs/project/README.md).
 

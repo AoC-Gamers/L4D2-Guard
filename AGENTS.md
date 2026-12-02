@@ -1,4 +1,4 @@
-# Trabajo en Little-Anti-Cheat
+# Trabajo en L4D2 Guard
 
 Consulta [el índice de documentación](docs/README.md) y
 [la guía de compilación](docs/build/README.md) antes de editar.

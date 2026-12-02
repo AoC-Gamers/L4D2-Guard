@@ -149,12 +149,12 @@ jobs:
           if [[ "${GITHUB_REF_NAME}" == "develop" ]]; then
             version="develop-sha-${GITHUB_SHA}"
             channel_tag="channel/develop"
-            channel_basename="little-anti-cheat-develop"
+            channel_basename="l4d2-guard-develop"
             channel_name="Develop"
           elif [[ "${GITHUB_REF_NAME}" == "main" ]]; then
             version="main-sha-${GITHUB_SHA}"
             channel_tag="channel/latest"
-            channel_basename="little-anti-cheat-latest"
+            channel_basename="l4d2-guard-latest"
             channel_name="Latest"
           else
             version="pr-${GITHUB_SHA}"
@@ -165,7 +165,7 @@ jobs:
 
           {
             echo "version=${version}"
-            echo "basename=little-anti-cheat-${version}"
+            echo "basename=l4d2-guard-${version}"
             echo "channel_tag=${channel_tag}"
             echo "channel_basename=${channel_basename}"
             echo "channel_name=${channel_name}"

@@ -58,12 +58,12 @@ def remove_tree_if_exists(target: Path) -> None:
 
 def detect_default_workspace(root: Path) -> Path | None:
     if root.as_posix().startswith("/mnt/"):
-        return Path("/tmp/little-anti-cheat-build")
+        return Path("/tmp/l4d2-guard-build")
     return None
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Compile Little-Anti-Cheat SourceMod plugin into a local build directory.")
+    parser = argparse.ArgumentParser(description="Compile L4D2 Guard SourceMod plugin into a local build directory.")
     parser.add_argument("--root", default=".")
     parser.add_argument("--spcomp", required=True)
     parser.add_argument("--output-root", default="build")

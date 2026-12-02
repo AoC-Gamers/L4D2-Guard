@@ -1,0 +1,5741 @@
+{
+  "source": "Left 4 Dead 2_Scripting_Game Events - Valve Developer Community.html",
+  "verified_against": [
+    "left4dead2/resource/gameevents.res",
+    "left4dead2/resource/serverevents.res",
+    "update/resource/modevents.res"
+  ],
+  "count": 302,
+  "events": [
+    {
+      "id": 1,
+      "name": "player_death",
+      "description": "a game event, name may be 32 characters long; this extends the original player_death by a new field",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID who died"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "entity ID who died, userid should be used first, to get the dead Player. Otherwise, it is not a player, so use this."
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user ID who killed"
+        },
+        {
+          "name": "attackername",
+          "type": "string",
+          "description": "What type of zombie, so we don't have zombie names"
+        },
+        {
+          "name": "attackerentid",
+          "type": "long",
+          "description": "if the killer is not a player, the entindex of who killed. Again, use the attacker first"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "weapon name killer used"
+        },
+        {
+          "name": "headshot",
+          "type": "bool",
+          "description": "signals a headshot"
+        },
+        {
+          "name": "attackerisbot",
+          "type": "bool",
+          "description": "is the attacker a bot"
+        },
+        {
+          "name": "victimname",
+          "type": "string",
+          "description": "What type of zombie, so we don't have zombie names"
+        },
+        {
+          "name": "victimisbot",
+          "type": "bool",
+          "description": "is the victim a bot"
+        },
+        {
+          "name": "abort",
+          "type": "bool",
+          "description": "did the victim abort"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        },
+        {
+          "name": "victim_x",
+          "type": "float",
+          "description": "victim's position in the x-axis"
+        },
+        {
+          "name": "victim_y",
+          "type": "float",
+          "description": "victim's position in the y-axis"
+        },
+        {
+          "name": "victim_z",
+          "type": "float",
+          "description": "victim's position in the z-axis"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "player_hurt",
+      "description": "Registers all playable classes (Hunter, Smoker, Boomer, Tank, Survivors). See infected_hurt for Witch and Common Infected",
+      "notes": [
+        "Fires when a player entity takes damage.",
+        "Does not fire when a survivor takes enough damage to become incapacitated."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID who was hurt"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user id who attacked"
+        },
+        {
+          "name": "attackerentid",
+          "type": "long",
+          "description": "entity id who attacked, if attacker not a player, and userid therefore invalid"
+        },
+        {
+          "name": "health",
+          "type": "short",
+          "description": "remaining health points"
+        },
+        {
+          "name": "armor",
+          "type": "byte",
+          "description": "remaining armor points"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "weapon name attacker used, if not the world"
+        },
+        {
+          "name": "dmg_health",
+          "type": "short",
+          "description": "damage done to health"
+        },
+        {
+          "name": "dmg_armor",
+          "type": "byte",
+          "description": "damage done to armor"
+        },
+        {
+          "name": "hitgroup",
+          "type": "byte",
+          "description": "hitgroup that was damaged"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        }
+      ],
+      "flags": {
+        "local": true
+      }
+    },
+    {
+      "id": 3,
+      "name": "player_activate",
+      "description": "The earliest game event that generates when a CTerrorPlayer entity is being spawned",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID on server"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "player_team",
+      "description": "",
+      "notes": [
+        "Fires when a player switches team."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID on server"
+        },
+        {
+          "name": "team",
+          "type": "byte",
+          "description": "team id"
+        },
+        {
+          "name": "oldteam",
+          "type": "byte",
+          "description": "old team id"
+        },
+        {
+          "name": "disconnect",
+          "type": "bool",
+          "description": "team change because player disconnects"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "isbot",
+          "type": "bool",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "player_bot_replace",
+      "description": "",
+      "notes": [
+        "Fires when a bot replaces a player. Related Events: Fires alongside player_first_spawn in order to spawn the bot; this event fires afterwards."
+      ],
+      "arguments": [
+        {
+          "name": "player",
+          "type": "short",
+          "description": "user ID of the player"
+        },
+        {
+          "name": "bot",
+          "type": "short",
+          "description": "user ID of the bot"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "bot_player_replace",
+      "description": "",
+      "notes": [
+        "Fires when a player replaces a bot.",
+        "Imagine using the slot operator when reading the name of these events bot <- player to remember whether the bot is being replaced or a player"
+      ],
+      "arguments": [
+        {
+          "name": "bot",
+          "type": "short",
+          "description": "user ID of the bot"
+        },
+        {
+          "name": "player",
+          "type": "short",
+          "description": "user ID of the player"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "player_afk",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "player",
+          "type": "short",
+          "description": "user ID of the player"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "weapon_fire",
+      "description": "For example: interrupting a Molotov throw by switching right before it's about to be thrown.",
+      "notes": [
+        "It fires before firing the weapon, even if it's being interrupted. For example: interrupting a Molotov throw by switching right before it's about to be thrown."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the player who fires their weapon"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "used weapon name"
+        },
+        {
+          "name": "weaponid",
+          "type": "short",
+          "description": "used weapon ID"
+        },
+        {
+          "name": "count",
+          "type": "short",
+          "description": "number of bullets"
+        }
+      ],
+      "flags": {
+        "local": true
+      }
+    },
+    {
+      "id": 9,
+      "name": "weapon_fire_on_empty",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the player who fires their weapon"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "weapon name used"
+        },
+        {
+          "name": "count",
+          "type": "short",
+          "description": "number of bullets"
+        }
+      ],
+      "flags": {
+        "local": true
+      }
+    },
+    {
+      "id": 10,
+      "name": "weapon_reload",
+      "description": "",
+      "notes": [
+        "Fires when a survivor reloads their weapon."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the player who reloads"
+        },
+        {
+          "name": "manual",
+          "type": "bool",
+          "description": "player manually started the reload"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "name": "weapon_zoom",
+      "description": "",
+      "notes": [
+        "Fires when a survivor uses the zoom feature on snipers.",
+        "It fires when pressing the zoom button while holding a sniper, instead of zooming the weapon."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the survivor who zooms their weapon"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "name": "ability_use",
+      "description": "",
+      "notes": [
+        "Fires when an infected uses their ability Issues: Doesn't fire for jockey"
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the player who uses their ability"
+        },
+        {
+          "name": "ability",
+          "type": "string",
+          "description": "Classname of ability. Possible values: 'ability_tongue', 'ability_vomit', 'ability_lunge', 'ability_spit', 'ability_charge', 'ability_throw' for the Smoker, Boomer, Hunter, Spitter, Charger and Tank, respectively."
+        },
+        {
+          "name": "context",
+          "type": "short",
+          "description": "enum of the way it was used (different for each ability)"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "name": "ammo_pickup",
+      "description": "",
+      "notes": [
+        "Fires when a survivor fills their primary weapon's ammo by using weapon_ammo_spawn entity."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player who got some ammo from a weapon_ammo_spawner"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "name": "item_pickup",
+      "description": "",
+      "notes": [
+        "Fires when a survivor picks up a weapon.",
+        "It does not fire when picking up primary weapons and pistols on non weapon_*_spawn entities, excluding the give command."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "description": "either a weapon such as 'tmp' or 'hegrenade', or an item such as 'nvgs'"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "name": "golden_crowbar_pickup",
+      "description": "",
+      "notes": [
+        "Fires when a survivor picks up a golden crowbar."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player who picked up the crowbar"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "name": "grenade_bounce",
+      "description": "",
+      "notes": [
+        "Fires when a grenade launcher projectile lands, or a thrown pipe bomb/molotov/bile jar bounces."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the projectile's owner"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "name": "hegrenade_detonate",
+      "description": "",
+      "notes": [
+        "Fires when molotov projectiles, pipe bomb projectiles, propane tanks or oxygen tanks detonate."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the detonated entities' owner"
+        },
+        {
+          "name": "x",
+          "type": "float",
+          "description": "detonated entity's position in the x-axis"
+        },
+        {
+          "name": "y",
+          "type": "float",
+          "description": "detonated entity's position in the y-axis"
+        },
+        {
+          "name": "z",
+          "type": "float",
+          "description": "detonated entity's position in the z-axis"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "name": "bullet_impact",
+      "description": "",
+      "notes": [
+        "Fires on bullet impact."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "x",
+          "type": "float",
+          "description": "bullet's position in the x-axis"
+        },
+        {
+          "name": "y",
+          "type": "float",
+          "description": "bullet's position in the y-axis"
+        },
+        {
+          "name": "z",
+          "type": "float",
+          "description": "bullet's position in the z-axis"
+        }
+      ]
+    },
+    {
+      "id": 19,
+      "name": "player_footstep",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 20,
+      "name": "player_jump",
+      "description": "",
+      "notes": [
+        "Fires when a player jumps."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the player who jumps"
+        }
+      ]
+    },
+    {
+      "id": 21,
+      "name": "player_blind",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "player_falldamage",
+      "description": "",
+      "notes": [
+        "Fires when a player takes fall damage."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who got hurt"
+        },
+        {
+          "name": "damage",
+          "type": "float",
+          "description": "for how much"
+        },
+        {
+          "name": "causer",
+          "type": "short",
+          "description": "Who caused them to do so (if anyone)"
+        }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "player_ledge_grab",
+      "description": "",
+      "notes": [
+        "Fires when a survivor hangs from a ledge."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who grabbed the ledge"
+        },
+        {
+          "name": "causer",
+          "type": "short",
+          "description": "Who caused them to do so (if anyone)"
+        }
+      ]
+    },
+    {
+      "id": 24,
+      "name": "player_ledge_release",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who released from the ledge"
+        }
+      ]
+    },
+    {
+      "id": 25,
+      "name": "door_moving",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "entindex",
+          "type": "long",
+          "description": ""
+        },
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 26,
+      "name": "door_open",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who opened the door"
+        },
+        {
+          "name": "checkpoint",
+          "type": "bool",
+          "description": "Is the door a checkpoint door"
+        },
+        {
+          "name": "closed",
+          "type": "bool",
+          "description": "Was the door closed when it started opening?"
+        }
+      ]
+    },
+    {
+      "id": 27,
+      "name": "door_close",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who closed the door"
+        },
+        {
+          "name": "checkpoint",
+          "type": "bool",
+          "description": "Is the door a checkpoint door"
+        }
+      ]
+    },
+    {
+      "id": 28,
+      "name": "door_unlocked",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who opened the door"
+        },
+        {
+          "name": "checkpoint",
+          "type": "bool",
+          "description": "Is the door a checkpoint door"
+        }
+      ]
+    },
+    {
+      "id": 29,
+      "name": "rescue_door_open",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who opened the door"
+        },
+        {
+          "name": "entindex",
+          "type": "long",
+          "description": "door that opened"
+        }
+      ]
+    },
+    {
+      "id": 30,
+      "name": "waiting_checkpoint_door_used",
+      "description": "Someone tried to open a checkpoint door that is locked till everyone loads in",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who tried to open it"
+        },
+        {
+          "name": "entindex",
+          "type": "long",
+          "description": "door that was used"
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "waiting_door_used_versus",
+      "description": "Someone tried to open a checkpoint door that is locked till everyone loads in",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who tried to open it"
+        },
+        {
+          "name": "entindex",
+          "type": "long",
+          "description": "door that was used"
+        }
+      ]
+    },
+    {
+      "id": 32,
+      "name": "waiting_checkpoint_button_used",
+      "description": "Someone tried to push a button that's locked until everyone is gathered",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who tried to open it"
+        }
+      ]
+    },
+    {
+      "id": 33,
+      "name": "success_checkpoint_button_used",
+      "description": "Someone pushed a button that's locked until everyone is gathered",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who openned it"
+        }
+      ]
+    },
+    {
+      "id": 34,
+      "name": "round_freeze_end",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 35,
+      "name": "round_start",
+      "description": "",
+      "notes": [
+        "Related Events: Fires alongside round_start_pre_entity and round_start_post_nav. Event order: round_start_pre_entity, round_start_post_nav, round_start."
+      ],
+      "arguments": [
+        {
+          "name": "timelimit",
+          "type": "long",
+          "description": "round time limit in seconds"
+        },
+        {
+          "name": "fraglimit",
+          "type": "long",
+          "description": "frag limit in seconds"
+        },
+        {
+          "name": "objective",
+          "type": "string",
+          "description": "round objective"
+        }
+      ]
+    },
+    {
+      "id": 36,
+      "name": "round_start_pre_entity",
+      "description": "",
+      "notes": [
+        "Related Events: Fires alongside round_start_post_nav and round_start. Event order: round_start_pre_entity, round_start_post_nav, round_start."
+      ],
+      "arguments": []
+    },
+    {
+      "id": 37,
+      "name": "round_start_post_nav",
+      "description": "",
+      "notes": [
+        "Related Events: Fires alongside round_start_pre_entity and round_start. Event order: round_start_pre_entity, round_start_post_nav, round_start."
+      ],
+      "arguments": []
+    },
+    {
+      "id": 38,
+      "name": "nav_blocked",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "area",
+          "type": "long",
+          "description": ""
+        },
+        {
+          "name": "blocked",
+          "type": "bool",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 39,
+      "name": "nav_generate",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 40,
+      "name": "round_end_message",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "winner",
+          "type": "byte",
+          "description": "winner team/user i"
+        },
+        {
+          "name": "reason",
+          "type": "byte",
+          "description": "reson why team won"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "end round message"
+        }
+      ]
+    },
+    {
+      "id": 41,
+      "name": "round_end",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "winner",
+          "type": "byte",
+          "description": "winner team/user i"
+        },
+        {
+          "name": "reason",
+          "type": "byte",
+          "description": "reson why team won"
+        },
+        {
+          "name": "message",
+          "type": "string",
+          "description": "end round message"
+        },
+        {
+          "name": "time",
+          "type": "float",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 42,
+      "name": "vote_ended",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 43,
+      "name": "vote_started",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "issue",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "param1",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "votedata",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "team",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "initiator",
+          "type": "long",
+          "description": "entity id of the player who initiated the vote"
+        }
+      ],
+      "flags": {
+        "reliable": true
+      }
+    },
+    {
+      "id": 44,
+      "name": "vote_changed",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "yesVotes",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "noVotes",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "potentialVotes",
+          "type": "byte",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 45,
+      "name": "vote_passed",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "details",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "param1",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "team",
+          "type": "byte",
+          "description": ""
+        }
+      ],
+      "flags": {
+        "reliable": true
+      }
+    },
+    {
+      "id": 46,
+      "name": "vote_failed",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "team",
+          "type": "byte",
+          "description": ""
+        }
+      ],
+      "flags": {
+        "reliable": true
+      }
+    },
+    {
+      "id": 47,
+      "name": "vote_cast_yes",
+      "description": "",
+      "notes": [
+        "Fires when a player votes yes on an ongoing vote."
+      ],
+      "arguments": [
+        {
+          "name": "team",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "entity id of the voter"
+        }
+      ]
+    },
+    {
+      "id": 48,
+      "name": "vote_cast_no",
+      "description": "",
+      "notes": [
+        "Fires when a player votes no on an ongoing vote."
+      ],
+      "arguments": [
+        {
+          "name": "team",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "entity id of the voter"
+        }
+      ]
+    },
+    {
+      "id": 49,
+      "name": "infected_hurt",
+      "description": "",
+      "notes": [
+        "Fires when an infected takes damage. Registers for non-playable classes (Common Infected, Witch). See player_hurt for other playable classes"
+      ],
+      "arguments": [
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "player userid who attacked"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "entity id of infected"
+        },
+        {
+          "name": "hitgroup",
+          "type": "byte",
+          "description": "hitgroup that was damaged"
+        },
+        {
+          "name": "amount",
+          "type": "short",
+          "description": "how much damage was done"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        }
+      ],
+      "flags": {
+        "local": true
+      }
+    },
+    {
+      "id": 50,
+      "name": "infected_death",
+      "description": "",
+      "notes": [
+        "Fires when an infected dies."
+      ],
+      "arguments": [
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user ID who killed"
+        },
+        {
+          "name": "infected_id",
+          "type": "short",
+          "description": "ID of the infected that died"
+        },
+        {
+          "name": "gender",
+          "type": "short",
+          "description": "gender (type) of the infected"
+        },
+        {
+          "name": "weapon_id",
+          "type": "short",
+          "description": "ID of the weapon used"
+        },
+        {
+          "name": "headshot",
+          "type": "bool",
+          "description": "signals a headshot"
+        },
+        {
+          "name": "minigun",
+          "type": "bool",
+          "description": "signals a minigun kill"
+        },
+        {
+          "name": "blast",
+          "type": "bool",
+          "description": "signals a death from blast damage"
+        },
+        {
+          "name": "submerged",
+          "type": "bool",
+          "description": "indicates the infected was submerged"
+        }
+      ]
+    },
+    {
+      "id": 51,
+      "name": "hostname_changed",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "hostname",
+          "type": "string",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 52,
+      "name": "difficulty_changed",
+      "description": "It appears that strDifficulty is z_difficulty value",
+      "notes": [
+        "Fires when the difficulty is changed ingame.",
+        "Alongside a successful vote, it also fires when the difficulty is manually changed via z_difficulty convar."
+      ],
+      "arguments": [
+        {
+          "name": "newDifficulty",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "oldDifficulty",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "strDifficulty",
+          "type": "string",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 53,
+      "name": "finale_start",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "rushes",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "campaign",
+          "type": "string",
+          "description": "Campaign name."
+        }
+      ]
+    },
+    {
+      "id": 54,
+      "name": "finale_rush",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 55,
+      "name": "finale_escape_start",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 56,
+      "name": "finale_vehicle_incoming",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "campaign",
+          "type": "string",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 57,
+      "name": "finale_vehicle_ready",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "campaign",
+          "type": "string",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "name": "finale_vehicle_leaving",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "survivorcount",
+          "type": "short",
+          "description": "number of survivors that made it out"
+        }
+      ]
+    },
+    {
+      "id": 59,
+      "name": "finale_win",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "map_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "difficulty",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 60,
+      "name": "mission_lost",
+      "description": "As in, the survivor team failed. Opposite of finale_win, but not necessarily during the finale.",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 61,
+      "name": "finale_radio_start",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "health",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 62,
+      "name": "finale_radio_damaged",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "health",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 63,
+      "name": "final_reportscreen",
+      "description": "Right before the final report screen comes up, let the awards possibly fire",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 64,
+      "name": "map_transition",
+      "description": "When campaign cinematics start",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 65,
+      "name": "player_transitioned",
+      "description": "",
+      "notes": [
+        "Fires when a player has transitioned to a new chapter from the previous chapter in a campaign. While in coop or realism and the map is not a first session (!Director.IsSessionStartMap()), fires after a map reset because of mission loss. Fires alongside player_spawn, if the survivor has died from the previous chapter, this event fires first, and vice versa. This event never fires on versus; the game treats every versus game as the first session. Fires when switching campaigns via voting, even though Director.IsSessionStartMap() returns true, it is not the same as using the changelevel convar, players transition as they are dead from the previous."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "the person that just finished transitioning"
+        }
+      ]
+    },
+    {
+      "id": 66,
+      "name": "heal_begin",
+      "description": "",
+      "notes": [
+        "Fires when a survivor starts using a medkit."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the healing"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being healed"
+        }
+      ]
+    },
+    {
+      "id": 67,
+      "name": "heal_success",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully uses a medkit."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the healing"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being healed"
+        },
+        {
+          "name": "health_restored",
+          "type": "short",
+          "description": "amount of health restored"
+        }
+      ]
+    },
+    {
+      "id": 68,
+      "name": "heal_end",
+      "description": "Issues: subject is broken for this event, it always appears to be the player doing the healing",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the healing"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being healed"
+        }
+      ]
+    },
+    {
+      "id": 69,
+      "name": "heal_interrupted",
+      "description": "",
+      "notes": [
+        "Fires when a survivor's healing process from a medkit is interrupted."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who was being healed, but moved."
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being healed"
+        }
+      ]
+    },
+    {
+      "id": 70,
+      "name": "ammo_pack_used",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person giving the ammo"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person receiving ammo"
+        }
+      ]
+    },
+    {
+      "id": 71,
+      "name": "give_weapon",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The giver of the weapon"
+        },
+        {
+          "name": "recipient",
+          "type": "short",
+          "description": "The recipient of the weapon"
+        },
+        {
+          "name": "weapon",
+          "type": "short",
+          "description": "The ID of the weapon given"
+        }
+      ]
+    },
+    {
+      "id": 72,
+      "name": "pills_used",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully uses pain pills."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who had the pills"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person swallowing the pills"
+        }
+      ]
+    },
+    {
+      "id": 73,
+      "name": "pills_used_fail",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use the pills"
+        }
+      ]
+    },
+    {
+      "id": 74,
+      "name": "ammo_pack_used_fail_no_weapon",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use the ammo pack"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person it failed to help"
+        }
+      ]
+    },
+    {
+      "id": 75,
+      "name": "ammo_pack_used_fail_full",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use the ammo pack"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person it failed to help"
+        }
+      ]
+    },
+    {
+      "id": 76,
+      "name": "ammo_pack_used_fail_doesnt_use_ammo",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use the ammo pack"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person it failed to help"
+        }
+      ]
+    },
+    {
+      "id": 77,
+      "name": "ammo_pile_weapon_cant_use_ammo",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use an ammo pile with a grenade launcher"
+        }
+      ]
+    },
+    {
+      "id": 78,
+      "name": "defibrillator_begin",
+      "description": "",
+      "notes": [
+        "Fires when a survivor starts using a defibrillator."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who is defibrillating."
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being revived"
+        }
+      ]
+    },
+    {
+      "id": 79,
+      "name": "defibrillator_used",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully uses a defibrillator."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who used the defibrillator"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person it helped"
+        }
+      ]
+    },
+    {
+      "id": 80,
+      "name": "defibrillator_used_fail",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use the defibrillator"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person it failed to help"
+        }
+      ]
+    },
+    {
+      "id": 81,
+      "name": "defibrillator_interrupted",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who was defibrillating, but moved."
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being revived"
+        }
+      ]
+    },
+    {
+      "id": 82,
+      "name": "upgrade_pack_begin",
+      "description": "",
+      "notes": [
+        "Fires when a survivor starts deploying an upgrade pack."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who is deploying the pack"
+        }
+      ]
+    },
+    {
+      "id": 83,
+      "name": "upgrade_pack_used",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully deploys an upgrade pack."
+      ],
+      "arguments": [
+        {
+          "name": "upgradeid",
+          "type": "short",
+          "description": "entity index of the deployed upgrade pack (either upgrade_ammo_explosive or upgrade_ammo_incendiary )"
+        },
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who is deploying the pack"
+        }
+      ]
+    },
+    {
+      "id": 84,
+      "name": "upgrade_item_already_used",
+      "description": "",
+      "notes": [
+        "Fires when a survivor tries to use an already used upgrade pack."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use an ammo upgrade twice"
+        },
+        {
+          "name": "upgradeclass",
+          "type": "string",
+          "description": "classname of the upgrade we tried to use"
+        }
+      ]
+    },
+    {
+      "id": 85,
+      "name": "upgrade_failed_no_primary",
+      "description": "",
+      "notes": [
+        "Fires when a survivor tries to use an unused upgrade pack with no primary weapon.",
+        "If the upgrade pack has been used and the survivor has no primary weapon, upgrade_item_already_used fires instead of this event."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who tried to use an upgrade without having a primary weapon"
+        },
+        {
+          "name": "upgrade",
+          "type": "string",
+          "description": "name of the upgrade we tried to use, eg \"INCENDIARY_AMMO\""
+        }
+      ]
+    },
+    {
+      "id": 86,
+      "name": "dead_survivor_visible",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player who sees the entity"
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "Entindex of the entity they see"
+        },
+        {
+          "name": "deadplayer",
+          "type": "short",
+          "description": "user id of the dead player represented"
+        }
+      ]
+    },
+    {
+      "id": 87,
+      "name": "adrenaline_used",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully uses an adrenaline."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who had and used the adrenaline"
+        }
+      ]
+    },
+    {
+      "id": 88,
+      "name": "revive_begin",
+      "description": "",
+      "notes": [
+        "Fires when a survivor starts reviving an incapacitated survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the reviving"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being revived"
+        }
+      ]
+    },
+    {
+      "id": 89,
+      "name": "revive_success",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully revives an incapacitated survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the reviving"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person who was revived"
+        },
+        {
+          "name": "lastlife",
+          "type": "bool",
+          "description": "person revived dies if they fall again"
+        },
+        {
+          "name": "ledge_hang",
+          "type": "bool",
+          "description": "1 if person revived was ledge hanging"
+        }
+      ]
+    },
+    {
+      "id": 90,
+      "name": "revive_end",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the reviving"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being revived"
+        },
+        {
+          "name": "ledge_hang",
+          "type": "bool",
+          "description": "person is ledge hanging"
+        }
+      ]
+    },
+    {
+      "id": 91,
+      "name": "drag_begin",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the dragging"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being dragged"
+        }
+      ]
+    },
+    {
+      "id": 92,
+      "name": "drag_end",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person doing the dragging"
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "person being dragged"
+        }
+      ]
+    },
+    {
+      "id": 93,
+      "name": "player_incapacitated",
+      "description": "",
+      "notes": [
+        "Fires when a survivor becomes incapacitated, or a tank is killed."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who became incapacitated"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user ID who made us incapacitated"
+        },
+        {
+          "name": "attackerentid",
+          "type": "long",
+          "description": "if attacker not player, entindex of who made us incapacitated"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "weapon name attacker used"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        }
+      ]
+    },
+    {
+      "id": 94,
+      "name": "player_incapacitated_start",
+      "description": "",
+      "notes": [
+        "Fires when a survivor is about to become incapacitated.",
+        "Use this event to check a survivor's state before becoming incapacitated."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who became incapacitated"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user ID who made us incapacitated"
+        },
+        {
+          "name": "attackerentid",
+          "type": "long",
+          "description": "if attacker not player, entindex of who made us incapacitated"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "weapon name attacker used"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        }
+      ]
+    },
+    {
+      "id": 95,
+      "name": "player_entered_start_area",
+      "description": "When a player spawns into the player start area",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who entered"
+        }
+      ]
+    },
+    {
+      "id": 96,
+      "name": "player_first_spawn",
+      "description": "",
+      "notes": [
+        "Fires when a player entity is spawned for the first time.",
+        "When a player idles, a survivor bot is spawned, firing this event."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who spawned"
+        },
+        {
+          "name": "map_name",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "isbot",
+          "type": "bool",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 97,
+      "name": "player_left_start_area",
+      "description": "When a player leaves the player start area",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who left"
+        },
+        {
+          "name": "playercount",
+          "type": "byte",
+          "description": "Player count."
+        }
+      ]
+    },
+    {
+      "id": 98,
+      "name": "player_left_safe_area",
+      "description": "When a player leaves the safe area",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who left"
+        },
+        {
+          "name": "playercount",
+          "type": "byte",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 99,
+      "name": "player_entered_checkpoint",
+      "description": "",
+      "notes": [
+        "Fires when a player entity enters a checkpoint area."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who entered"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "If not a player, the entity index of the one entering"
+        },
+        {
+          "name": "door",
+          "type": "long",
+          "description": "Entity index of the checkpoint door the player entered to get here."
+        },
+        {
+          "name": "area",
+          "type": "long",
+          "description": ""
+        },
+        {
+          "name": "doorname",
+          "type": "string",
+          "description": "name of the entity they see"
+        }
+      ]
+    },
+    {
+      "id": 100,
+      "name": "player_left_checkpoint",
+      "description": "",
+      "notes": [
+        "Fires when a player entity leavess a checkpoint area."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who left"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "If not a player, the entity index of the one exiting"
+        },
+        {
+          "name": "area",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 101,
+      "name": "player_shoved",
+      "description": "",
+      "notes": [
+        "Fires when a survivor shoves another survivor. Issues: Does not fire when shoving a survivor that is currently in combat."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player index who was shoved"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "player index who attacked them"
+        }
+      ]
+    },
+    {
+      "id": 102,
+      "name": "entity_shoved",
+      "description": "",
+      "notes": [
+        "Fires when a survivor shoves a non-point entity, except survivors."
+      ],
+      "arguments": [
+        {
+          "name": "entityid",
+          "type": "short",
+          "description": "the entity index of the one who was shoved"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "player index who attacked them"
+        }
+      ]
+    },
+    {
+      "id": 103,
+      "name": "player_jump_apex",
+      "description": "",
+      "notes": [
+        "Fires when a player reaches the highest point of their jump. In other words, their upward velocity becomes 0, right before the player starts falling.",
+        "Using noclip fires this event constantly."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who jumped"
+        }
+      ]
+    },
+    {
+      "id": 104,
+      "name": "player_blocked",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player index who was trying to move"
+        },
+        {
+          "name": "blocker",
+          "type": "short",
+          "description": "player index who kept them from moving"
+        }
+      ]
+    },
+    {
+      "id": 105,
+      "name": "player_now_it",
+      "description": "",
+      "notes": [
+        "Fires when a player entity is covered in bile."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Player who is now it"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "player that did the it-ing"
+        },
+        {
+          "name": "exploded",
+          "type": "bool",
+          "description": "whether it was vomit or explosion"
+        },
+        {
+          "name": "infected",
+          "type": "bool",
+          "description": "is the vomit infectious"
+        },
+        {
+          "name": "by_boomer",
+          "type": "bool",
+          "description": "came from a boomer"
+        }
+      ]
+    },
+    {
+      "id": 106,
+      "name": "player_no_longer_it",
+      "description": "",
+      "notes": [
+        "Fires when a player entity's bile effect wears off."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Player who is now no longer it"
+        }
+      ]
+    },
+    {
+      "id": 107,
+      "name": "witch_harasser_set",
+      "description": "",
+      "notes": [
+        "Fires when a witch is startled.",
+        "Using CommandABot on the witch also fires this event."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Player who woke up the witch"
+        },
+        {
+          "name": "witchid",
+          "type": "long",
+          "description": "Entindex of witch woken up"
+        },
+        {
+          "name": "first",
+          "type": "bool",
+          "description": "First time the witch set a harasser"
+        }
+      ]
+    },
+    {
+      "id": 108,
+      "name": "witch_spawn",
+      "description": "",
+      "notes": [
+        "Fires when a witch is spawned."
+      ],
+      "arguments": [
+        {
+          "name": "witchid",
+          "type": "long",
+          "description": "Entindex of witch spawning right now."
+        }
+      ]
+    },
+    {
+      "id": 109,
+      "name": "witch_killed",
+      "description": "",
+      "notes": [
+        "Fires when a witch dies."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Player who killed the witch"
+        },
+        {
+          "name": "witchid",
+          "type": "long",
+          "description": "Entindex of witch that was killed."
+        },
+        {
+          "name": "oneshot",
+          "type": "bool",
+          "description": "TRUE if the Witch was killed with one shot"
+        },
+        {
+          "name": "melee_only",
+          "type": "bool",
+          "description": "TRUE if the witch was only killed by melee attacks (no blast, burn, or bullet damage)"
+        },
+        {
+          "name": "bride",
+          "type": "bool",
+          "description": "bride variant?"
+        }
+      ]
+    },
+    {
+      "id": 110,
+      "name": "tank_spawn",
+      "description": "",
+      "notes": [
+        "Fires when a witch spawns."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the tank spawning now"
+        },
+        {
+          "name": "tankid",
+          "type": "long",
+          "description": "Entindex of tank spawning right now."
+        }
+      ]
+    },
+    {
+      "id": 111,
+      "name": "melee_kill",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Player who bashed the infected"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "Entindex of infected what got killed"
+        },
+        {
+          "name": "ambush",
+          "type": "bool",
+          "description": "Infected was unaware when killed"
+        }
+      ]
+    },
+    {
+      "id": 112,
+      "name": "area_cleared",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who cleared the area"
+        },
+        {
+          "name": "area",
+          "type": "long",
+          "description": "id of the cleared area"
+        }
+      ]
+    },
+    {
+      "id": 113,
+      "name": "award_earned",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who earned the award"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "client likes ent id"
+        },
+        {
+          "name": "subjectentid",
+          "type": "long",
+          "description": "entity id of other party in the award, if any"
+        },
+        {
+          "name": "award",
+          "type": "short",
+          "description": "id of award earned"
+        }
+      ]
+    },
+    {
+      "id": 114,
+      "name": "tongue_grab",
+      "description": "",
+      "notes": [
+        "Fires when a smoker starts grabbing a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who did the grabbing"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player that got grabbed"
+        }
+      ]
+    },
+    {
+      "id": 115,
+      "name": "tongue_broke_bent",
+      "description": "",
+      "notes": [
+        "Fires when a smoker's tongue breaks due to world geometry bend."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Tongue owner"
+        }
+      ]
+    },
+    {
+      "id": 117,
+      "name": "tongue_release",
+      "description": "",
+      "notes": [
+        "Fires when a smoker releases a survivor, whether choked or not, etc.",
+        "Fires twice in all release cases, except tongue_broke_bent where it only fires once. Second iteration returns distance and victim arguments as 0."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The tongue owner"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "The (now released) victim"
+        },
+        {
+          "name": "distance",
+          "type": "long",
+          "description": "Distance the victim was dragged."
+        }
+      ]
+    },
+    {
+      "id": 118,
+      "name": "choke_start",
+      "description": "",
+      "notes": [
+        "Fires when a smoker starts choking a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The choker"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "The person being choked"
+        }
+      ]
+    },
+    {
+      "id": 119,
+      "name": "choke_end",
+      "description": "",
+      "notes": [
+        "Fires when a smoker stops choking a survivor, regardless of the situation."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The choker"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "The person being choked"
+        }
+      ]
+    },
+    {
+      "id": 120,
+      "name": "choke_stopped",
+      "description": "Issues: While the event does not fire while staggering the smoker with the methods above, it fires when it is killed using only the grenade launcher and explosive ammo.",
+      "notes": [
+        "Fires when a smoker tongue is cleared on a choked player, fires alongside choke_end (choke_stopped fires first).",
+        "Does not fire when (choke_end still fires): The smoker is staggered with a propane/oxygen tank, pipe bomb, explosive ammo, grenade launcher, boomer explosion, and charger impact. Another special takes over the pinned survivor or kills the smoker. The smoker is killed by a gas can, a firework box, a Molotov, and incendiary ammo. The smoker ledge-hanged the survivor. Using Stagger() on either the smoker or the survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who stopped it"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "And who was being choked"
+        },
+        {
+          "name": "smoker",
+          "type": "short",
+          "description": "The tongue owner"
+        },
+        {
+          "name": "release_type",
+          "type": "short",
+          "description": "How did it break?"
+        }
+      ]
+    },
+    {
+      "id": 121,
+      "name": "tongue_pull_stopped",
+      "description": "Issues: While the event does not fire while staggering the smoker with the methods above, it fires when it is killed using only the grenade launcher and explosive ammo.",
+      "notes": [
+        "Fires when a smoker tongue is cleared on a dragging player. Includes cuts.",
+        "Does not fire when: The smoker is staggered with a propane/oxygen tank, pipe bomb, explosive ammo, grenade launcher, boomer explosion, and charger impact. Another special takes over the pinned survivor or kills the smoker. The smoker is killed by a gas can, a firework box, a Molotov, and incendiary ammo. The smoker ledge-hanged the survivor. Using Stagger() on either the smoker or the survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who stopped it"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "And who was being pulled"
+        },
+        {
+          "name": "smoker",
+          "type": "short",
+          "description": "The tongue owner"
+        },
+        {
+          "name": "release_type",
+          "type": "short",
+          "description": "How did it break?"
+        },
+        {
+          "name": "damage_type",
+          "type": "long",
+          "description": "bullet, slash, chainsaw"
+        }
+      ]
+    },
+    {
+      "id": 122,
+      "name": "lunge_shove",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who did the lunging"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player that got lunged"
+        }
+      ]
+    },
+    {
+      "id": 123,
+      "name": "lunge_pounce",
+      "description": "",
+      "notes": [
+        "Fires when a hunter successfully pounces a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who did the lunging"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player that got lunged"
+        },
+        {
+          "name": "distance",
+          "type": "long",
+          "description": "Distance from pounce start to contact"
+        },
+        {
+          "name": "damage",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 124,
+      "name": "pounce_end",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Player who did the pouncing"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "And who was being pounced"
+        }
+      ]
+    },
+    {
+      "id": 125,
+      "name": "pounce_stopped",
+      "description": "Issues: Shoving a hunter right after it pounces a survivor does not release the survivor, but the event still fires.",
+      "notes": [
+        "Fires whenever a player clears a hunter dominating a survivor, fires alongside pounce_end (pounce_stopped is fired first).",
+        "Does not fire if staggered by pipe bomb, propane/oxygen tank, explosive ammo, grenade launcher, boomer explosion, charger impact, and Stagger(). (pounce_end still fires) Fires if the hunter is killed by any method above, except boomer explosion and charger impact. A special that kills the hunter returns userid as the special's userid. Killing the hunter by shoving fires this event before player_hurt. However, killing it by any other means fires the event after player_hurt."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who stopped it"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "And who was being pounced"
+        }
+      ]
+    },
+    {
+      "id": 126,
+      "name": "pounce_attempt_stopped",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who stopped it"
+        },
+        {
+          "name": "weaponid",
+          "type": "short",
+          "description": "used weapon ID"
+        }
+      ]
+    },
+    {
+      "id": 127,
+      "name": "fatal_vomit",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Who vomited"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "And who was killed or incapped"
+        }
+      ]
+    },
+    {
+      "id": 128,
+      "name": "survivor_call_for_help",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The actual player entity who is awaiting rescue."
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "SurvivorRescue entity representing the player who needs to be rescued from the closet (used for position)"
+        }
+      ]
+    },
+    {
+      "id": 129,
+      "name": "survivor_rescued",
+      "description": "",
+      "notes": [
+        "Fires when a survivor is successfully rescued from a rescue closet."
+      ],
+      "arguments": [
+        {
+          "name": "rescuer",
+          "type": "short",
+          "description": "player that did the rescuing"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "the survivor being rescued"
+        },
+        {
+          "name": "dooridx",
+          "type": "long",
+          "description": "ent index of the rescue door"
+        }
+      ]
+    },
+    {
+      "id": 130,
+      "name": "survivor_rescue_abandoned",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 131,
+      "name": "relocated",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who was relocated"
+        }
+      ]
+    },
+    {
+      "id": 132,
+      "name": "respawning",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who started respawning"
+        }
+      ]
+    },
+    {
+      "id": 133,
+      "name": "tank_frustrated",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who was culled"
+        }
+      ]
+    },
+    {
+      "id": 134,
+      "name": "weapon_given",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who got the weapon"
+        },
+        {
+          "name": "giver",
+          "type": "short",
+          "description": "player that did the giving"
+        },
+        {
+          "name": "weapon",
+          "type": "short",
+          "description": "weapon id given"
+        },
+        {
+          "name": "weaponentid",
+          "type": "short",
+          "description": "weapon entity id"
+        }
+      ]
+    },
+    {
+      "id": 135,
+      "name": "weapon_drop",
+      "description": "",
+      "notes": [
+        "Fires When an item is removed from a survivor's inventory. Related Events: Called before heal_success, defibrillator_used, upgrade_pack_used, but called after pills_used and adrenaline_used."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who dropped the weapon"
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "description": "either a weapon such as 'tmp' or 'hegrenade', or an item such as 'nvgs'"
+        },
+        {
+          "name": "propid",
+          "type": "short",
+          "description": "entindex of the dropped weapon"
+        }
+      ]
+    },
+    {
+      "id": 136,
+      "name": "weapon_drop_to_prop",
+      "description": "",
+      "notes": [
+        "Fires when a player drops an item that turns into a prop, such as a gas can, a firework box, a propane tank, an oxygen tank, cola bottles, a gnome, etc."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who dropped the weapon"
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "description": "weapon string \"weapon_*\""
+        },
+        {
+          "name": "propid",
+          "type": "long",
+          "description": "entindex of the dropped weapon"
+        }
+      ]
+    },
+    {
+      "id": 137,
+      "name": "break_breakable",
+      "description": "Override from gameevents.res",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "userid of breaker"
+        },
+        {
+          "name": "entindex",
+          "type": "long",
+          "description": "entindex of thing breaking"
+        },
+        {
+          "name": "material",
+          "type": "byte",
+          "description": "BREAK_GLASS, BREAK_WOOD, etc"
+        },
+        {
+          "name": "hulkonly",
+          "type": "bool",
+          "description": "SF_BREAK_HULK_ONLY"
+        },
+        {
+          "name": "achievement",
+          "type": "short",
+          "description": "tag to identify achievement on the client"
+        }
+      ]
+    },
+    {
+      "id": 138,
+      "name": "achievement_earned",
+      "description": "",
+      "notes": [
+        "Fires when a player earns an achievement."
+      ],
+      "arguments": [
+        {
+          "name": "player",
+          "type": "byte",
+          "description": "entindex of the player"
+        },
+        {
+          "name": "achievement",
+          "type": "short",
+          "description": "achievement ID"
+        }
+      ]
+    },
+    {
+      "id": 139,
+      "name": "spec_target_updated",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 140,
+      "name": "spawner_give_item",
+      "description": "",
+      "notes": [
+        "Fires when a player picks up an item from weapon_*_spawn entities."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Item recipient"
+        },
+        {
+          "name": "item",
+          "type": "string",
+          "description": "Name of item given"
+        },
+        {
+          "name": "spawner",
+          "type": "long",
+          "description": "entindex of the spawner entity"
+        }
+      ]
+    },
+    {
+      "id": 141,
+      "name": "create_panic_event",
+      "description": "A panic event has been created, though not necessarily started",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who was started the panic"
+        }
+      ]
+    },
+    {
+      "id": 142,
+      "name": "explain_pills",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The weapon_pain_pills spawner that is indicated"
+        }
+      ]
+    },
+    {
+      "id": 143,
+      "name": "explain_weapons",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The weapon_pain_pills spawner that is indicated"
+        }
+      ]
+    },
+    {
+      "id": 144,
+      "name": "entity_visible",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player who sees the entity"
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "Entindex of the entity they see"
+        },
+        {
+          "name": "classname",
+          "type": "string",
+          "description": "Classname of the entity they see"
+        },
+        {
+          "name": "entityname",
+          "type": "string",
+          "description": "name of the entity they see"
+        }
+      ]
+    },
+    {
+      "id": 145,
+      "name": "weapon_spawn_visible",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player who sees the entity"
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "Entindex of the entity they see"
+        },
+        {
+          "name": "weaponname",
+          "type": "string",
+          "description": "weapon name, or \"melee\""
+        },
+        {
+          "name": "subtype",
+          "type": "string",
+          "description": "melee weapon name"
+        }
+      ]
+    },
+    {
+      "id": 146,
+      "name": "boomer_near",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The boomer"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "The survivor whom the boomer has gotten very close to"
+        }
+      ]
+    },
+    {
+      "id": 147,
+      "name": "explain_pre_radio",
+      "description": "explain the rescue radio reminds you to get ready for the finale",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 148,
+      "name": "started_pre_radio",
+      "description": "explain the rescue radio reminds you to get ready for the finale",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 149,
+      "name": "explain_radio",
+      "description": "explain the rescue radio to start the finale",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 150,
+      "name": "explain_gas_truck",
+      "description": "explain how pulling the lever on the gas truck starts the finale",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The lever"
+        }
+      ]
+    },
+    {
+      "id": 151,
+      "name": "explain_panic_button",
+      "description": "explain that pressing this button starts a panic event.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The panic button"
+        }
+      ]
+    },
+    {
+      "id": 152,
+      "name": "explain_elevator_button",
+      "description": "explain how to operate the hospital elevator button.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The button"
+        }
+      ]
+    },
+    {
+      "id": 153,
+      "name": "explain_lift_button",
+      "description": "explain how to operate the lift button.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The lift button"
+        }
+      ]
+    },
+    {
+      "id": 154,
+      "name": "explain_church_door",
+      "description": "explain how to provoke the crazy church guy.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The saferoom door"
+        }
+      ]
+    },
+    {
+      "id": 155,
+      "name": "explain_emergency_door",
+      "description": "explain how to open the emergency door.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The door"
+        }
+      ]
+    },
+    {
+      "id": 156,
+      "name": "explain_crane",
+      "description": "explain how to lower the box on the crane.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The lever/button"
+        }
+      ]
+    },
+    {
+      "id": 157,
+      "name": "explain_bridge",
+      "description": "explain how to close the gates to make a bridge.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The button"
+        }
+      ]
+    },
+    {
+      "id": 158,
+      "name": "explain_gas_can_panic",
+      "description": "explain how to shoot the gas can.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The gas can"
+        }
+      ]
+    },
+    {
+      "id": 159,
+      "name": "explain_van_panic",
+      "description": "explain how to start the van.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The van"
+        }
+      ]
+    },
+    {
+      "id": 160,
+      "name": "explain_mainstreet",
+      "description": "explain how to lower the forklift",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The forklift"
+        }
+      ]
+    },
+    {
+      "id": 161,
+      "name": "explain_train_lever",
+      "description": "explain how to operate the train lever.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The lever on box car"
+        }
+      ]
+    },
+    {
+      "id": 162,
+      "name": "explain_disturbance",
+      "description": "explain that disturbances (car alarm) attract the infected horde",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The source of disturbance"
+        }
+      ]
+    },
+    {
+      "id": 163,
+      "name": "explain_scavenge_goal",
+      "description": "explain where to put the scavenge mode items",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The collection device"
+        }
+      ]
+    },
+    {
+      "id": 164,
+      "name": "explain_scavenge_leave_area",
+      "description": "explain that leaving the area, starts round",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": "The entity"
+        }
+      ]
+    },
+    {
+      "id": 165,
+      "name": "begin_scavenge_overtime",
+      "description": "Enter overtime in a scavenge round",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 166,
+      "name": "scavenge_round_start",
+      "description": "a scavenge round has begun",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "round",
+          "type": "byte",
+          "description": "round number, 1 based"
+        },
+        {
+          "name": "firsthalf",
+          "type": "bool",
+          "description": "start of the first half of the round"
+        }
+      ]
+    },
+    {
+      "id": 167,
+      "name": "scavenge_round_halftime",
+      "description": "a scavenge round is in halftime",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 168,
+      "name": "scavenge_round_finished",
+      "description": "a scavenge round has ended",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 169,
+      "name": "scavenge_score_tied",
+      "description": "a team just tied the score",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 170,
+      "name": "versus_round_start",
+      "description": "a versus round has begun",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 171,
+      "name": "gascan_pour_blocked",
+      "description": "can't pour the gas, someone else already is",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 172,
+      "name": "gascan_pour_completed",
+      "description": "player finished pouring a can",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 173,
+      "name": "gascan_dropped",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 174,
+      "name": "gascan_pour_interrupted",
+      "description": "we got interrupted pouring the gas can",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "person who interuppted us"
+        }
+      ]
+    },
+    {
+      "id": 175,
+      "name": "scavenge_match_finished",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "winners",
+          "type": "byte",
+          "description": "winner team"
+        }
+      ]
+    },
+    {
+      "id": 176,
+      "name": "versus_match_finished",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "winners",
+          "type": "byte",
+          "description": "winner team"
+        }
+      ]
+    },
+    {
+      "id": 177,
+      "name": "use_target",
+      "description": "A new use target has been found",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "targetid",
+          "type": "long",
+          "description": "Entindex of the use target"
+        },
+        {
+          "name": "classname",
+          "type": "string",
+          "description": "classname of the use target"
+        },
+        {
+          "name": "isprop",
+          "type": "bool",
+          "description": "is this a prop that can be carried"
+        }
+      ]
+    },
+    {
+      "id": 178,
+      "name": "player_use",
+      "description": "",
+      "notes": [
+        "Fires when a Survivor presses +USE on a useable entity. i.e. Weapons, items, doors. Related Events: If targetid is an item, item_pickup is called prior to player_use",
+        "It does not fire when using a mounted gun. It does not fire when the Use input is fired on a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "userid of user"
+        },
+        {
+          "name": "targetid",
+          "type": "long",
+          "description": "Entindex of the used entity"
+        }
+      ]
+    },
+    {
+      "id": 179,
+      "name": "friendly_fire",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "player who fired the weapon"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player who got shot"
+        },
+        {
+          "name": "guilty",
+          "type": "short",
+          "description": "player who was at fault"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        }
+      ]
+    },
+    {
+      "id": 180,
+      "name": "gameinstructor_draw",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 181,
+      "name": "gameinstructor_nodraw",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 182,
+      "name": "request_weapon_stats",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "userid of user requesting their stats"
+        }
+      ]
+    },
+    {
+      "id": 183,
+      "name": "player_talking_state",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "player",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "istalking",
+          "type": "bool",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 184,
+      "name": "weapon_pickup",
+      "description": "client event for player has picked up a weapon. If that does not work, try using the \"item_pickup\" event.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "context",
+          "type": "byte",
+          "description": "split screen message context"
+        },
+        {
+          "name": "weaponid",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "weaponslot",
+          "type": "byte",
+          "description": ""
+        },
+        {
+          "name": "dropped_by_infected",
+          "type": "byte",
+          "description": "gender of the Infected that dropped the weapon"
+        }
+      ]
+    },
+    {
+      "id": 185,
+      "name": "hunter_punched",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who caused ignition"
+        },
+        {
+          "name": "hunteruserid",
+          "type": "long",
+          "description": "user ID of Hunter"
+        },
+        {
+          "name": "islunging",
+          "type": "bool",
+          "description": "TRUE if the Hunter was in the act of lunging"
+        }
+      ]
+    },
+    {
+      "id": 186,
+      "name": "hunter_headshot",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who made the headshot"
+        },
+        {
+          "name": "hunteruserid",
+          "type": "long",
+          "description": "user ID of Hunter"
+        },
+        {
+          "name": "islunging",
+          "type": "bool",
+          "description": "TRUE if the Hunter was in the act of lunging"
+        }
+      ]
+    },
+    {
+      "id": 187,
+      "name": "zombie_ignited",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who caused ignition"
+        },
+        {
+          "name": "gender",
+          "type": "short",
+          "description": "gender (type) of the infected"
+        },
+        {
+          "name": "entityid",
+          "type": "long",
+          "description": "entity ID of Tank"
+        },
+        {
+          "name": "victimname",
+          "type": "string",
+          "description": "\"Witch\", \"Tank\", \"Hunter\", \"Smoker\", or \"Infected\""
+        },
+        {
+          "name": "fire_ammo",
+          "type": "bool",
+          "description": "true if incendiary ammo was used"
+        }
+      ]
+    },
+    {
+      "id": 188,
+      "name": "boomer_exploded",
+      "description": "",
+      "notes": [
+        "Fires when a boomer explodes. Related Events: Fires after player_death"
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "Boomer that exploded"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "player who caused the explosion"
+        },
+        {
+          "name": "splashedbile",
+          "type": "bool",
+          "description": "Exploding boomer splashed bile on Survivors"
+        }
+      ]
+    },
+    {
+      "id": 189,
+      "name": "non_pistol_fired",
+      "description": "",
+      "notes": [
+        "Fires when a survivor attacks with a non-pistol weapon.",
+        "Only fires once for each survivor; subsequent non-pistol weapons being shot do not fire this event. Most likely used to detect if a survivor has used a melee weapon or not for melee-only achievements. It continues firing again after a map transition, reset and team swap."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User that fired a non-pistol weapon"
+        }
+      ]
+    },
+    {
+      "id": 190,
+      "name": "weapon_fire_at_40",
+      "description": "This is networked, special event for game instructor",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "used weapon name"
+        },
+        {
+          "name": "weaponid",
+          "type": "short",
+          "description": "used weapon ID"
+        },
+        {
+          "name": "count",
+          "type": "short",
+          "description": "number of bullets"
+        }
+      ]
+    },
+    {
+      "id": 191,
+      "name": "total_ammo_below_40",
+      "description": "sent for any ammo type, except those with max ammo 1, or infinite ammo, like pistols",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 192,
+      "name": "player_hurt_concise",
+      "description": "Abbreviated version of 'player_hurt' that is networked",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID who was hurt"
+        },
+        {
+          "name": "attackerentid",
+          "type": "long",
+          "description": "entity id who attacked, if attacker not a player, and userid therefore invalid"
+        },
+        {
+          "name": "type",
+          "type": "long",
+          "description": "damage type"
+        },
+        {
+          "name": "dmg_health",
+          "type": "short",
+          "description": "damage done to health"
+        }
+      ]
+    },
+    {
+      "id": 193,
+      "name": "tank_killed",
+      "description": "",
+      "notes": [
+        "Fires when a tank dies. Issues: It does not fire if the tank is not a bot."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of dead tank"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user id of killer"
+        },
+        {
+          "name": "solo",
+          "type": "bool",
+          "description": "TRUE if a player single-handedly killed the Tank"
+        },
+        {
+          "name": "melee_only",
+          "type": "bool",
+          "description": "TRUE if the tank was only killed by melee attacks (no blast, burn, or bullet damage)"
+        },
+        {
+          "name": "l4d1_only",
+          "type": "bool",
+          "description": "TRUE if l4d1 survivors inflicted damage and the l4d2 survivors did not)"
+        }
+      ]
+    },
+    {
+      "id": 194,
+      "name": "tank_rock_killed",
+      "description": "",
+      "notes": [
+        "Fires when a survivor destroys a tank rock."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user id of killer"
+        }
+      ]
+    },
+    {
+      "id": 195,
+      "name": "achievement_write_failed",
+      "description": "Used for a notification message when an achievement fails to write",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 196,
+      "name": "ghost_spawn_time",
+      "description": "Used for clients to know how long until they become a ghost (and can spawn)",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the player that is becoming a ghost"
+        },
+        {
+          "name": "spawntime",
+          "type": "short",
+          "description": "How long of a wait until player is a ghost"
+        }
+      ]
+    },
+    {
+      "id": 197,
+      "name": "survival_at_30min",
+      "description": "",
+      "notes": [
+        "Fires when the survivors survive 30 minutes on a survival map. Used to know when we elapse 30 minutes on a survival map"
+      ],
+      "arguments": []
+    },
+    {
+      "id": 198,
+      "name": "survival_at_10min",
+      "description": "",
+      "notes": [
+        "Fires when the survivors survive 10 minutes on a survival map. Used to know when we elapse 10 minutes on a survival map"
+      ],
+      "arguments": []
+    },
+    {
+      "id": 199,
+      "name": "explain_pre_drawbridge",
+      "description": "Point out the button that starts the gauntlet finale.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 200,
+      "name": "explain_drawbridge",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "name": "explain_perimeter",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "name": "explain_deactivate_alarm",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "name": "explain_impound_lot",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "name": "explain_decon",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 205,
+      "name": "explain_mall_window",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 206,
+      "name": "explain_mall_alarm",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 207,
+      "name": "explain_coaster",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 208,
+      "name": "explain_coaster_stop",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 209,
+      "name": "explain_decon_wait",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 210,
+      "name": "gauntlet_finale_start",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 211,
+      "name": "explain_float",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 212,
+      "name": "explain_ferry_button",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 213,
+      "name": "explain_hatch_button",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 214,
+      "name": "explain_shack_button",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 215,
+      "name": "upgrade_incendiary_ammo",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 216,
+      "name": "upgrade_explosive_ammo",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 217,
+      "name": "receive_upgrade",
+      "description": "",
+      "notes": [
+        "Fires when a survivor successfully receives an incendiary, explosive, or laser sight upgrades."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "upgrade",
+          "type": "string",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 218,
+      "name": "explain_vehicle_arrival",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 219,
+      "name": "mounted_gun_start",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 220,
+      "name": "mounted_gun_overheated",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 221,
+      "name": "explain_burger_sign",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 222,
+      "name": "explain_carousel_button",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 223,
+      "name": "explain_carousel_destination",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 224,
+      "name": "explain_stage_lighting",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 225,
+      "name": "explain_stage_finale_start",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 226,
+      "name": "explain_stage_survival_start",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 227,
+      "name": "ability_out_of_range",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "ability",
+          "type": "string",
+          "description": "ability classname"
+        }
+      ]
+    },
+    {
+      "id": 228,
+      "name": "explain_stage_pyrotechnics",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 229,
+      "name": "explain_c3m4_radio1",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 230,
+      "name": "explain_c3m4_radio2",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 231,
+      "name": "explain_gates_are_open",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 232,
+      "name": "explain_c2m4_ticketbooth",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 233,
+      "name": "explain_c3m4_rescue",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 234,
+      "name": "explain_hotel_elevator_doors",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 235,
+      "name": "explain_gun_shop_tanker",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 236,
+      "name": "explain_gun_shop",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 237,
+      "name": "explain_store_alarm",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 238,
+      "name": "explain_store_item",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 239,
+      "name": "explain_store_item_stop",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 240,
+      "name": "explain_survival_generic",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 241,
+      "name": "explain_survival_alarm",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 242,
+      "name": "explain_survival_radio",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 243,
+      "name": "explain_survival_carousel",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 244,
+      "name": "explain_return_item",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 245,
+      "name": "explain_save_items",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 246,
+      "name": "spit_burst",
+      "description": "",
+      "notes": [
+        "Fires when a spitter's spit hits the ground.",
+        "Spitter's spit on death also fires this event."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 247,
+      "name": "entered_spit",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 248,
+      "name": "temp_c4m1_getgas",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 249,
+      "name": "temp_c4m3_return_to_boat",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 250,
+      "name": "explain_c1m4_finale",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 251,
+      "name": "c1m4_scavenge_instructions",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 252,
+      "name": "punched_clown",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who punched the clown"
+        }
+      ]
+    },
+    {
+      "id": 253,
+      "name": "charger_killed",
+      "description": "",
+      "notes": [
+        "Fires on a charger's death."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of dead charger"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user id of killer"
+        },
+        {
+          "name": "melee",
+          "type": "bool",
+          "description": "TRUE if a player killed the charger with a melee weapon"
+        },
+        {
+          "name": "charging",
+          "type": "bool",
+          "description": "TRUE if the charger was charging when it died"
+        }
+      ]
+    },
+    {
+      "id": 254,
+      "name": "spitter_killed",
+      "description": "",
+      "notes": [
+        "Fires on a spitter's death."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of dead spitter"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user id of killer"
+        },
+        {
+          "name": "has_spit",
+          "type": "bool",
+          "description": "TRUE if the spitter spit at some point"
+        }
+      ]
+    },
+    {
+      "id": 255,
+      "name": "jockey_ride",
+      "description": "",
+      "notes": [
+        "Fires when a jockey successfully rides a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who did the lunging"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player that got lunged"
+        }
+      ]
+    },
+    {
+      "id": 256,
+      "name": "jockey_ride_end",
+      "description": "",
+      "notes": [
+        "Fires when a jockey releases a survivor.",
+        "rescuer return 0 when: The jockey is being cleared by shoving. Another special takes over the jockeyed survivor. The commons kill the biled jockey. The jockey incapacitates the survivor, including ledge-hangs. The jockey is killed or stumbled by a charger's impact.",
+        "A jockey stumbled by a boomer explosion returns rescuer argument as the boomer's userid. Using Stagger() on the jockey returns rescuer argument as the jockey's userid. Using Stagger() on the survivor returns rescuer argument as the survivor's userid."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player who did the lunging"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player that got lunged"
+        },
+        {
+          "name": "rescuer",
+          "type": "short",
+          "description": "Who stopped it"
+        },
+        {
+          "name": "ride_length",
+          "type": "float",
+          "description": "Duration of our ride"
+        }
+      ]
+    },
+    {
+      "id": 257,
+      "name": "jockey_punched",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of player that shoved the jockey"
+        },
+        {
+          "name": "jockeyuserid",
+          "type": "long",
+          "description": "user ID of Jockey"
+        },
+        {
+          "name": "islunging",
+          "type": "bool",
+          "description": "TRUE if Jockey was in the act of lunging"
+        }
+      ]
+    },
+    {
+      "id": 258,
+      "name": "jockey_headshot",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of player that landed a headshot on the Jockey"
+        },
+        {
+          "name": "jockeyuserid",
+          "type": "long",
+          "description": "user ID of Jockey"
+        },
+        {
+          "name": "islunging",
+          "type": "bool",
+          "description": "TRUE if Jockey was in the act of lunging"
+        }
+      ]
+    },
+    {
+      "id": 259,
+      "name": "jockey_killed",
+      "description": "",
+      "notes": [
+        "Fires on a jockey's death."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of dead jockey"
+        },
+        {
+          "name": "attacker",
+          "type": "short",
+          "description": "user id of killer"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "weapon name"
+        }
+      ]
+    },
+    {
+      "id": 260,
+      "name": "non_melee_fired",
+      "description": "",
+      "notes": [
+        "Fires when a survivor attacks with a non-melee weapon.",
+        "Only fires once for each survivor; subsequent non-melee weapons being fired do not fire this event. Most likely used to detect if a survivor has used a non-melee weapon or not for non-melee achievements. It continues firing again after a map transition, reset and team swap."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User that fired a non-melee weapon"
+        }
+      ]
+    },
+    {
+      "id": 261,
+      "name": "infected_decapitated",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "userid of the player who did the decapitation"
+        },
+        {
+          "name": "weapon",
+          "type": "string",
+          "description": "melee weapon name"
+        }
+      ]
+    },
+    {
+      "id": 262,
+      "name": "upgrade_pack_added",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "upgradeid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 263,
+      "name": "vomit_bomb_tank",
+      "description": "",
+      "notes": [
+        "Fires when a survivor biled a tank using a vomit jar.",
+        "Does not fire when biled using HitWithVomit() script function."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "userid of the player who biled the tank"
+        }
+      ]
+    },
+    {
+      "id": 264,
+      "name": "triggered_car_alarm",
+      "description": "",
+      "notes": [
+        "Fires when a survivor triggers a car alarm."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of player who activated car alarm"
+        }
+      ]
+    },
+    {
+      "id": 265,
+      "name": "panic_event_finished",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 266,
+      "name": "charger_charge_start",
+      "description": "",
+      "notes": [
+        "Fires when a charger starts charging. Issues: Called more than once per ability use. For consistency, check ability_use Issues: Can be called after charger_charge_end. Use ability_use for an alternative start-to-end relationship."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        }
+      ]
+    },
+    {
+      "id": 267,
+      "name": "charger_charge_end",
+      "description": "",
+      "notes": [
+        "Fires when a charger stops charging."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        }
+      ]
+    },
+    {
+      "id": 268,
+      "name": "charger_carry_start",
+      "description": "",
+      "notes": [
+        "Fires when a charger starts carrying a survivor while charging."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "user ID of the player who was charged"
+        }
+      ]
+    },
+    {
+      "id": 269,
+      "name": "charger_carry_end",
+      "description": "",
+      "notes": [
+        "Fires when a charger stops charging while carrying a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "user ID of the player who was charged"
+        }
+      ]
+    },
+    {
+      "id": 270,
+      "name": "charger_carry_kill",
+      "description": "",
+      "notes": [
+        "Fires when a survivor dies while being carried by a charger.",
+        "Only works on competitive gamemodes, like versus."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "user ID of the victim"
+        }
+      ]
+    },
+    {
+      "id": 271,
+      "name": "charger_impact",
+      "description": "",
+      "notes": [
+        "Fires when a survivor is sent flying by a charger’s charge impact."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "user ID of the player who was impacted"
+        }
+      ]
+    },
+    {
+      "id": 272,
+      "name": "charger_pummel_start",
+      "description": "",
+      "notes": [
+        "Fires when a charger starts pummeling a survivor."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "user ID of the charger"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "user ID of the player who was charged"
+        }
+      ]
+    },
+    {
+      "id": 273,
+      "name": "charger_pummel_end",
+      "description": "",
+      "notes": [
+        "Fires when a charger stops pummeling a survivor.",
+        "Killing the charger or survivor being pummeled to death returns rescuer as 0. It only returns rescuer as the survivor's userid when the charger is staggered by a pipe bomb, explosive ammo, propane/oxygen tank. Using Stagger() on the survivor returns rescuer argument as 0. Using Stagger() on the charger returns rescuer argument as the charger's userid."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the Charger."
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "User ID of the victim."
+        },
+        {
+          "name": "rescuer",
+          "type": "short",
+          "description": "User ID of the rescuer."
+        }
+      ]
+    },
+    {
+      "id": 274,
+      "name": "strongman_bell_knocked_off",
+      "description": "The arcade bell on c2m4_barns",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 275,
+      "name": "molotov_thrown",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 276,
+      "name": "gas_can_forced_drop",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "player that forced the drop"
+        },
+        {
+          "name": "victim",
+          "type": "short",
+          "description": "player that dropped it"
+        }
+      ]
+    },
+    {
+      "id": 277,
+      "name": "explain_need_gnome_to_continue",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 278,
+      "name": "explain_survivor_glows_disabled",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player we're explaining to"
+        }
+      ]
+    },
+    {
+      "id": 279,
+      "name": "explain_item_glows_disabled",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player we're explaining to"
+        }
+      ]
+    },
+    {
+      "id": 280,
+      "name": "explain_rescue_disabled",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player we're explaining to"
+        }
+      ]
+    },
+    {
+      "id": 281,
+      "name": "explain_bodyshots_reduced",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player we're explaining to"
+        }
+      ]
+    },
+    {
+      "id": 282,
+      "name": "explain_witch_instant_kill",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player we're explaining to"
+        }
+      ]
+    },
+    {
+      "id": 283,
+      "name": "set_instructor_group_enabled",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "group",
+          "type": "string",
+          "description": ""
+        },
+        {
+          "name": "enabled",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 284,
+      "name": "versus_marker_reached",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "marker",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 285,
+      "name": "start_score_animation",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 286,
+      "name": "survival_round_start",
+      "description": "",
+      "notes": [
+        "Fires when a survivor round starts."
+      ],
+      "arguments": []
+    },
+    {
+      "id": 287,
+      "name": "scavenge_gas_can_destroyed",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "The player that destroyed it"
+        }
+      ]
+    },
+    {
+      "id": 288,
+      "name": "explain_sewer_gate",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 289,
+      "name": "explain_sewer_run",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 290,
+      "name": "explain_c6m3_finale",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 291,
+      "name": "finale_bridge_lowering",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "subject",
+          "type": "long",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 292,
+      "name": "m60_streak_ended",
+      "description": "I was holding down the m60 trigger, and now I'm not",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 293,
+      "name": "chair_charged",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 294,
+      "name": "song_played",
+      "description": "",
+      "notes": [],
+      "arguments": []
+    },
+    {
+      "id": 295,
+      "name": "foot_locker_opened",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 296,
+      "name": "player_connect_full",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "index",
+          "type": "byte",
+          "description": "Player slot (entity index minus one)."
+        }
+      ]
+    },
+    {
+      "id": 297,
+      "name": "player_say",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": ""
+        },
+        {
+          "name": "text",
+          "type": "string",
+          "description": ""
+        }
+      ]
+    },
+    {
+      "id": 298,
+      "name": "stashwhacker_game_won",
+      "description": "",
+      "notes": [
+        "Fires after winning a game of stashwhacker in chapter 4 of Dark Carnival (c2m4)."
+      ],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the player."
+        },
+        {
+          "name": "subject",
+          "type": "short",
+          "description": "info_game_event_proxy entity for wam_achievement_event"
+        }
+      ]
+    },
+    {
+      "id": 299,
+      "name": "entity_killed",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "entindex_killed",
+          "type": "long",
+          "description": "entity index of the killed entity"
+        },
+        {
+          "name": "entindex_attacker",
+          "type": "long",
+          "description": "entity index of the attacker"
+        },
+        {
+          "name": "entindex_inflictor",
+          "type": "long",
+          "description": "entity index of the inflictor"
+        },
+        {
+          "name": "damagebits",
+          "type": "long",
+          "description": "damage type"
+        }
+      ]
+    },
+    {
+      "id": 300,
+      "name": "player_connect",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Name of the client"
+        },
+        {
+          "name": "index",
+          "type": "byte",
+          "description": "Player slot (entity index minus one)."
+        },
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the client"
+        },
+        {
+          "name": "xuid",
+          "type": "uint64",
+          "description": "Player XUID."
+        },
+        {
+          "name": "networkid",
+          "type": "string",
+          "description": "Steam ID of the client"
+        },
+        {
+          "name": "address",
+          "type": "string",
+          "description": "The IP address and source port of the client for the connection"
+        },
+        {
+          "name": "bot",
+          "type": "bool",
+          "description": "Flag indicating whether the client is a bot or player"
+        }
+      ],
+      "flags": {
+        "reliable": true
+      }
+    },
+    {
+      "id": 301,
+      "name": "player_disconnect",
+      "description": "",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the client"
+        },
+        {
+          "name": "reason",
+          "type": "string",
+          "description": "Reason for disconnecting"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "description": "Name of the client"
+        },
+        {
+          "name": "xuid",
+          "type": "uint64",
+          "description": "Player XUID."
+        },
+        {
+          "name": "networkid",
+          "type": "string",
+          "description": "Steam ID of the client"
+        },
+        {
+          "name": "bot",
+          "type": "bool",
+          "description": "Whether the client is a bot."
+        }
+      ],
+      "flags": {
+        "reliable": true
+      }
+    },
+    {
+      "id": 302,
+      "name": "player_spawn",
+      "description": "A player spawned in the game.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the player who spawned."
+        }
+      ]
+    },
+    {
+      "id": 303,
+      "name": "player_changename",
+      "description": "A player changed name.",
+      "notes": [],
+      "arguments": [
+        {
+          "name": "userid",
+          "type": "short",
+          "description": "User ID of the player who changed name."
+        },
+        {
+          "name": "oldname",
+          "type": "string",
+          "description": "Previous player name."
+        },
+        {
+          "name": "newname",
+          "type": "string",
+          "description": "New player name."
+        }
+      ]
+    }
+  ]
+}
