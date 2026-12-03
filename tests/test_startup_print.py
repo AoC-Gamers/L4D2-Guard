@@ -39,18 +39,18 @@ class StartupPrintTests(unittest.TestCase):
         code=r'''
 #include <cassert>
 #include <cstdlib>
-struct Cvar {bool BoolValue=false;}g_cvStartupPrint;
+struct Cvar {bool BoolValue=false;}g_cvStartupPrint, g_cvLog;
+void l4d2_guard_log_first_time_setup(){}
 constexpr const char* PLUGIN_VERSION="test";
-int banners=0,reports=0,presets=0,database=0;
+int banners=0,reports=0,presets=0;
 void PrintToServer(const char*,const char*){banners++;}
 void l4d2_guard_print_status(){reports++;}
 void l4d2_guard_bhop_set_preset(){presets++;}
-void Database_OnConfigExecuted(){database++;}
 '''+callback+r'''
 int main(int argc,char**){g_cvStartupPrint.BoolValue=argc>1;OnConfigsExecuted();
- assert(banners==(argc>1?1:0)&&reports==banners&&presets==1&&database==1);
+ assert(banners==(argc>1?1:0)&&reports==banners&&presets==1);
  g_cvStartupPrint.BoolValue=!g_cvStartupPrint.BoolValue;OnConfigsExecuted();
- assert(banners==(argc>1?1:0)&&reports==banners&&presets==2&&database==2);
+ assert(banners==(argc>1?1:0)&&reports==banners&&presets==2);
  l4d2_guard_print_status();assert(reports==banners+1);}
 '''
         run_harness(code, (), ("configured-print",))
@@ -78,6 +78,7 @@ int natives = 0;
 char log_file[64];
 constexpr int Path_SM = 0;
 constexpr int Native_L4D2GuardGetTrackingSnapshot = 6;
+constexpr int Native_L4D2GuardGetDetectionContext = 8;
 constexpr int Native_L4D2GuardGetDetectionDetails = 7;
 void FormatEx(char* buffer, int length, const char* format, const char* value) {
     std::snprintf(buffer, length, format, value);
@@ -97,7 +98,7 @@ int main() {
     engine = Engine_Left4Dead2;
     assert(AskPluginLoad2(0, true, error, sizeof(error)) == APLRes_Success);
     assert((libraries == std::vector<std::string>{"l4d2_guard"}));
-    assert(natives == 2);
+    assert(natives == 3);
     assert(std::string(log_file) == "logs/l4d2_guard.log");
     assert(g_Runtime.lateLoad);
 }

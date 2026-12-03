@@ -99,13 +99,15 @@ static void l4d2_guard_detected_macro(int client, int type)
 	}
 	strcopy(macro_name, sizeof(macro_name), string);
 
+	int serverTick = GetGameTickCount();
 	char sDetails[512];
-	Format(sDetails, sizeof(sDetails), "Macro %s (Detection: %d | Max presses: %d)", string, macro_detected[client][type], macro_max);
+	Format(sDetails, sizeof(sDetails), "Macro %s (Detection: %d | Max presses: %d | ServerTick: %d)",
+		string, macro_detected[client][type], macro_max, serverTick);
 
 
 	macro_detected[client][type]++;
-	LogDebug(Debug_Macro, "macro", "event=suspicion client=%d input=%s count=%d max_presses=%d",
-		client, macro_name, macro_detected[client][type], macro_max);
+	LogDebug(Debug_Macro, "macro", "event=suspicion client=%d input=%s count=%d max_presses=%d server_tick=%d",
+		client, macro_name, macro_detected[client][type], macro_max, serverTick);
 
 	/* Require a second detection before warning or enforcing. */
 	if (macro_detected[client][type] < 2)
@@ -113,12 +115,14 @@ static void l4d2_guard_detected_macro(int client, int type)
 
 	/* Log (2 == detect, but no logging). */
 	if (g_cvLog.BoolValue && g_cvMacro.IntValue < 2) {
-		l4d2_guard_log_setup_client(client);
+		KeyValues record = l4d2_guard_log_setup_client(client, "macro");
+		if (record != null)
+			record.SetNum("server_tick", serverTick);
 		Format(line_buffer, sizeof(line_buffer),
 			"%s was detected of using %s.",
 			line_buffer, sDetails);
 
-		l4d2_guard_log(true);
+		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue)
 			l4d2_guard_log_extra(client);
@@ -130,7 +134,7 @@ static void l4d2_guard_detected_macro(int client, int type)
 		char_index++;
 	}
 	Format(string, sizeof(string), "macro_%s", string);
-	database_log(client, string, macro_detected[client][type], float(macro_max));
+	L4D2Guard_EmitAudit(client, string, macro_detected[client][type], float(macro_max));
 
 	/* If we are using log-only, then don't warn, there's no point. */
 	if (g_cvMacro.IntValue > -1) {

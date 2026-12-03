@@ -86,7 +86,7 @@ void LogDebug(DebugFlag flag, const char[] category, const char[] format, any...
 void l4d2_guard_debug_setup()
 {
 	g_Log.mask = CreateConVar("l4d2_guard_debug_flags", "0",
-		"Debug log flags: 0 off, 1 lifecycle, 2 aimbot, 4 aimlock, 8 bhop, 16 macro, 32 bans, 64 tracking, 128 convar, 256 network, 511 all.",
+		"Select debug log categories by adding their values. 0 = off, 1 = lifecycle, 2 = Aimbot, 4 = Aimlock, 8 = Bhop, 16 = macros, 32 = bans, 64 = tracking, 128 = ConVars, 256 = network, 511 = all.",
 		FCVAR_PROTECTED, true, 0.0, true, float(Debug_All));
 	g_Log.mask.AddChangeHook(OnDebugFlagsChanged);
 
@@ -105,4 +105,52 @@ public void OnDebugFlagsChanged(ConVar convar, const char[] oldValue, const char
 		g_Log.Open();
 
 	LogDebug(Debug_Lifecycle, "lifecycle", "event=debug_flags_changed flags=%d", convar.IntValue);
+}
+
+char aim_target_names[][] = {"common", "special", "survivor", "other"};
+int aimbot_evaluated[sizeof(aim_target_names)];
+int aimbot_flagged[sizeof(aim_target_names)];
+
+int aimlock_evaluated[sizeof(aim_target_names)];
+int aimlock_flagged[sizeof(aim_target_names)];
+
+void aim_finish_map_stats()
+{
+	char map[PLATFORM_MAX_PATH], timestamp[32];
+	GetCurrentMap(map, sizeof(map));
+	FormatTime(timestamp, sizeof(timestamp), "%Y/%m/%d %H:%M:%S");
+	for (int i = 0; i < sizeof(aim_target_names); i++) {
+		if (aimbot_evaluated[i] && g_cvLog.BoolValue) {
+			FormatEx(line_buffer, sizeof(line_buffer),
+				"%s [Aimbot] Map=%s Victim=%s Evaluated=%d Flagged=%d",
+				timestamp, map, aim_target_names[i], aimbot_evaluated[i], aimbot_flagged[i]);
+			KeyValues record = new_guard_log_record("map_summary");
+			if (record != null) {
+				record.SetString("detector", "aimbot");
+				record.SetString("map", map);
+				record.SetString("target", aim_target_names[i]);
+				record.SetNum("evaluated", aimbot_evaluated[i]);
+				record.SetNum("flagged", aimbot_flagged[i]);
+			}
+			l4d2_guard_log(true, record);
+		}
+		if (aimlock_evaluated[i] && g_cvLog.BoolValue) {
+			FormatEx(line_buffer, sizeof(line_buffer),
+				"%s [Aimlock] Map=%s Target=%s Evaluated=%d Flagged=%d",
+				timestamp, map, aim_target_names[i], aimlock_evaluated[i], aimlock_flagged[i]);
+			KeyValues record = new_guard_log_record("map_summary");
+			if (record != null) {
+				record.SetString("detector", "aimlock");
+				record.SetString("map", map);
+				record.SetString("target", aim_target_names[i]);
+				record.SetNum("evaluated", aimlock_evaluated[i]);
+				record.SetNum("flagged", aimlock_flagged[i]);
+			}
+			l4d2_guard_log(true, record);
+		}
+		aimlock_evaluated[i] = 0;
+		aimlock_flagged[i] = 0;
+		aimbot_evaluated[i] = 0;
+		aimbot_flagged[i] = 0;
+	}
 }

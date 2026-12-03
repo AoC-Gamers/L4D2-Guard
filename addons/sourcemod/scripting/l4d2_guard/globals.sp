@@ -40,22 +40,22 @@
 
 #define AIMBOT_BAN_MIN           5
 #define AIMBOT_MAX_TOTAL_DELTA   (180.0 * 2.5)
-#define AIMBOT_FLAG_REPEAT       (1 << 0)
-#define AIMBOT_FLAG_AUTOSHOOT    (1 << 1)
-#define AIMBOT_FLAG_SNAP         (1 << 2)
-#define AIMBOT_FLAG_SNAP2        (1 << 3)
+#define AIMBOT_FLAG_REPEAT       L4D2_GUARD_SIGNAL_REPEAT
+#define AIMBOT_FLAG_AUTOSHOOT    L4D2_GUARD_SIGNAL_AUTOSHOOT
+#define AIMBOT_FLAG_SNAP         L4D2_GUARD_SIGNAL_SNAP
+#define AIMBOT_FLAG_SNAP2        L4D2_GUARD_SIGNAL_SNAP2
 
 #define STRFLAG_NEWLINE          (1 << 0) /* Carriage return or Newline. */
 #define STRFLAG_WIDE_CHAR_SPAM   (1 << 1) /* Lots of wide character spam. */
 
-#define DATABASE_BAN 0
-#define DATABASE_KICK -1
-#define DATABASE_LOG_ONLY -2
+#define AUDIT_BAN 0
+#define AUDIT_KICK -1
+#define AUDIT_LOG_ONLY -2
 
 #define PLUGIN_NAME      "L4D2 Guard"
-#define PLUGIN_AUTHOR    "J_Tanzanite, AoC-Gamers"
-#define PLUGIN_DESC      "Left 4 Dead 2 anti-cheat based on Little Anti-Cheat (Lilac)."
-#define PLUGIN_VERSION   "1.8.1"
+#define PLUGIN_AUTHOR    "J_Tanzanite, lechuga"
+#define PLUGIN_DESC      "Anti-cheat detection and prevention for Left 4 Dead 2."
+#define PLUGIN_VERSION   "1.8.2"
 #define PLUGIN_URL       "https://github.com/AoC-Gamers/L4D2-Guard"
 
 /* ConVars. */
@@ -64,12 +64,12 @@ ConVar g_cvEnabled;
 ConVar g_cvWelcome;
 ConVar g_cvSourceIrc;
 ConVar g_cvLog;
+ConVar g_cvLogFormat;
 ConVar g_cvLogExtra;
 ConVar g_cvLogMisc;
 ConVar g_cvLogDate;
 ConVar g_cvBan;
 ConVar g_cvBanLength;
-ConVar g_cvBanLanguage;
 ConVar g_cvCheatWarning;
 ConVar g_cvAnglesPatch;
 ConVar g_cvChatClear;
@@ -88,8 +88,6 @@ ConVar g_cvAimlock;
 ConVar g_cvAimlockLight;
 ConVar g_cvBacktrackPatch;
 ConVar g_cvBacktrackTolerance;
-ConVar g_cvMaxPing;
-ConVar g_cvMaxPingSpectator;
 ConVar g_cvMaxLerp;
 ConVar g_cvMacro;
 ConVar g_cvMacroWarning;
@@ -98,7 +96,6 @@ ConVar g_cvMacroMode;
 ConVar g_cvFilterName;
 ConVar g_cvFilterChat;
 ConVar g_cvLossFix;
-ConVar g_cvDatabase;
 ConVar g_cvSvCheats;
 int time_sv_cheats = 0;
 
@@ -106,8 +103,6 @@ int time_sv_cheats = 0;
 int ban_length_overwrite[CHEAT_MAX];
 
 /* Database. */
-Database guard_db;
-char sql_buffer[1500]; /* It's probably bigger than what you need, but better be safe than sorry I guess. */
 
 /* Misc. */
 int tick_rate;

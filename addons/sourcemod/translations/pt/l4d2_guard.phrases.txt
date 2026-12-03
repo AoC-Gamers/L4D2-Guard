@@ -20,11 +20,6 @@
 		"pt"		"Brecha detectada: a sua interpolação está muito alta ({1}ms / máx. {2}ms). Defina a variável do console \"cl_interp\" de volta para {3} ou um valor menor"
 	}
 
-	"tban_ping_high"
-	{
-		"pt"		"A sua latência está muito alta ({1} / máx. {2})"
-	}
-
 	"kick_ban_generic"
 	{
 		"pt"		"Você foi banido(a) deste servidor"
@@ -88,16 +83,6 @@
 	"admin_chat_warning_generic"
 	{
 		"pt"		"{1} possivelmente está usando \"{2}\". (Nº de detecções: {3}.)"
-	}
-
-	"chat_ping_recovered"
-	{
-		"pt"		"Seu ping voltou ao normal. Você pode voltar a uma equipe."
-	}
-
-	"chat_ping_warning"
-	{
-		"pt"		"Você será expulso em {1} segundos se seu ping continuar alto ({2} ms / máx. {3} ms)."
 	}
 
 	"chat_macro_warning"

@@ -62,12 +62,12 @@ public void OnClientSayCommand_Post(int client, const char[] command, const char
 
 
 		if (g_cvLog.BoolValue) {
-			l4d2_guard_log_setup_client(client);
+			KeyValues record = l4d2_guard_log_setup_client(client, "chat_clear");
 			Format(line_buffer, sizeof(line_buffer),
 				"%s was detected using Chat-Clear (%s).",
 				line_buffer, sDetails);
 
-			l4d2_guard_log(true);
+			l4d2_guard_log(true, record);
 
 			if (g_cvLogExtra.IntValue)
 				l4d2_guard_log_extra(client);
@@ -150,11 +150,11 @@ static void check_name(int client, const char []name)
 
 
 		if (g_cvLog.BoolValue) {
-			l4d2_guard_log_setup_client(client);
+			KeyValues record = l4d2_guard_log_setup_client(client, "invalid_name");
 			Format(line_buffer, sizeof(line_buffer),
 				"%s had newline characters in their name (%s).", line_buffer, name);
 
-			l4d2_guard_log(true);
+			l4d2_guard_log(true, record);
 
 			if (g_cvLogExtra.IntValue)
 				l4d2_guard_log_extra(client);
@@ -164,16 +164,16 @@ static void check_name(int client, const char []name)
 	else {
 		/* Invalid name. */
 		if (g_cvLogMisc.BoolValue) {
-			l4d2_guard_log_setup_client(client);
+			KeyValues record = l4d2_guard_log_setup_client(client, "invalid_name_kick");
 			Format(line_buffer, sizeof(line_buffer),
 				"%s was kicked for having invalid characters in their name (%s).", line_buffer, name);
 
-			l4d2_guard_log(true);
+			l4d2_guard_log(true, record);
 
 			if (g_cvLogExtra.IntValue)
 				l4d2_guard_log_extra(client);
 		}
-		database_log(client, "name_invalid", DATABASE_KICK);
+		L4D2Guard_EmitAudit(client, "name_invalid", AUDIT_KICK);
 
 		/* Log only. */
 		if (g_cvFilterName.IntValue > 0)

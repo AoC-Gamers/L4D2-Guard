@@ -22,12 +22,6 @@
 		"es"		"Detectado Exploit: Tu Interp es demasiado alto ({1}ms / {2}ms máx). Por favor, ajusta el comando cl_interp a {3} o por debajo"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"es"		"Tu Ping es demasiado alto ({1} / {2} máx)"
-	}
-
 	"kick_ban_generic"
 	{
 		"es"		"Has sido prohibido en este servidor"
@@ -92,16 +86,6 @@
 	"admin_chat_warning_generic"
 	{
 		"es"		"Se sospecha que {1} usa '{2}' (Detecciones: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"es"		"Tu ping volvió a la normalidad. Puedes volver a un equipo."
-	}
-
-	"chat_ping_warning"
-	{
-		"es"		"Te expulsaremos en {1} segundos si tu ping sigue alto ({2} ms / {3} ms máx.)."
 	}
 
 	"chat_macro_warning"

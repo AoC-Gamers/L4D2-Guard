@@ -22,12 +22,6 @@
 		"chi"		"检测到参数利用：您的interp过高({1}ms / {2}ms 最高)。请设置您的 cl_interp 参数至 {3} 或更低。"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"chi"		"您的Ping值过高！ ({1} / {2} 最高)"
-	}
-
 	"kick_ban_genetic"
 	{
 		"chi"		"您已经被此服务器封禁。"
@@ -90,16 +84,6 @@
 	"admin_chat_warning_generic"
 	{
 		"chi"		"{1} 可能使用了 '{2}' (检测次数: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"chi"		"你的延迟已恢复正常，可以重新加入队伍。"
-	}
-
-	"chat_ping_warning"
-	{
-		"chi"		"如果延迟仍然过高，你将在 {1} 秒后被踢出（{2} 毫秒 / 上限 {3} 毫秒）。"
 	}
 
 	"chat_macro_warning"

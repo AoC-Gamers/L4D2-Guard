@@ -63,7 +63,7 @@ struct ToggleConVar {
     int IntValue = 0;
     const int& BoolValue = IntValue;
 };
-ToggleConVar g_cvBan, g_cvSourceIrc, g_cvBanLanguage, g_cvChatClear, g_cvDetectConVar, g_cvMacro, g_cvFilterName;
+ToggleConVar g_cvBan, g_cvSourceIrc, g_cvChatClear, g_cvDetectConVar, g_cvMacro, g_cvFilterName;
 struct IntConVar { int IntValue = 0; } g_cvBhop;
 int ban_length_overwrite[8], bhop_settings[5], bhop_settings_min[5];
 int tick_rate = 100;
@@ -76,8 +76,8 @@ int ircMessages = 0;
 std::vector<const char*> commandArgs;
 std::string output;
 
-constexpr int LANG_SERVER = 0, MA_BAN_STEAM = 1, Tracking_BanRequested = 3;
-constexpr int DATABASE_BAN = 0, DATABASE_LOG_ONLY = -2;
+constexpr int MA_BAN_STEAM = 1, Tracking_BanRequested = 3;
+constexpr int AUDIT_BAN = 0, AUDIT_LOG_ONLY = -2;
 BanProvider invokedProvider = Ban_None;
 bool playerinfo_banned_flags[2][7];
 int banForwards = 0, kicksScheduled = 0, loggedDisposition = 0;
@@ -102,7 +102,7 @@ void SBPP_BanPlayer(int, int, int, const char*) { invokedProvider = Ban_SourceBa
 void SBBanPlayer(int, int, int, const char*) { invokedProvider = Ban_SourceBans; }
 constexpr int timer_kick = 1;
 void CreateTimer(float, int, int) { ++kicksScheduled; }
-void database_log(int, const char*, int disposition) { loggedDisposition = disposition; }
+void L4D2Guard_EmitAudit(int, const char*, int disposition) { loggedDisposition = disposition; }
 
 enum FeatureType {FeatureType_Native};
 enum FeatureStatus {FeatureStatus_Available, FeatureStatus_Unavailable};
@@ -179,7 +179,7 @@ int main() {
     g_cvBan.IntValue = 1;
     run({"STATUS"});
     assert(printed("Ban provider conflict.") && printed("BanSystem: Loaded"));
-    checkBan(Ban_None, DATABASE_LOG_ONLY);
+    checkBan(Ban_None, AUDIT_LOG_ONLY);
     assert(banForwards == 0 && kicksScheduled == 0);
     assert(!playerinfo_banned_flags[1][CHEAT_AIMBOT]);
 
@@ -188,56 +188,56 @@ int main() {
     OnLibraryRemoved("sourcebans");
     run({"status"});
     assert(printed("Ban provider is BanSystem."));
-    checkBan(Ban_Access, DATABASE_BAN);
+    checkBan(Ban_Access, AUDIT_BAN);
     assert(banForwards == 1 && kicksScheduled == 0);
     accessNative = false;
     run({"status"});
     assert(printed("BanSystem is loaded but its Guard ban API is unavailable."));
-    checkBan(Ban_None, DATABASE_LOG_ONLY);
+    checkBan(Ban_None, AUDIT_LOG_ONLY);
     assert(banForwards == 1 && kicksScheduled == 0);
     accessNative = true;
     providerAccepts = false;
-    checkBan(Ban_Access, DATABASE_LOG_ONLY);
+    checkBan(Ban_Access, AUDIT_LOG_ONLY);
     assert(kicksScheduled == 0);
     providerAccepts = true;
 
     OnLibraryAdded("sourcebans++");
     run({"status"});
     assert(printed("Ban provider conflict."));
-    checkBan(Ban_None, DATABASE_LOG_ONLY);
+    checkBan(Ban_None, AUDIT_LOG_ONLY);
     OnLibraryRemoved("bansystem_access");
     g_cvSourceIrc.IntValue = 1;
     OnLibraryAdded("sourceirc");
     run({"status"});
     assert(printed("Ban provider is SourceBans++.") && ircMessages == 1);
-    checkBan(Ban_SourceBansPP, DATABASE_BAN);
+    checkBan(Ban_SourceBansPP, AUDIT_BAN);
 
     OnLibraryAdded("sourcebans");
-    checkBan(Ban_None, DATABASE_LOG_ONLY);
+    checkBan(Ban_None, AUDIT_LOG_ONLY);
     OnLibraryRemoved("sourcebans++");
     OnLibraryRemoved("sourceirc");
     run({"status"});
     assert(printed("Ban provider is SourceBans.") && ircMessages == 1);
-    checkBan(Ban_SourceBans, DATABASE_BAN);
+    checkBan(Ban_SourceBans, AUDIT_BAN);
     OnLibraryRemoved("sourcebans");
     run({"status"});
     assert(printed("No supported ban provider is loaded."));
-    checkBan(Ban_None, DATABASE_LOG_ONLY);
+    checkBan(Ban_None, AUDIT_LOG_ONLY);
     OnLibraryAdded("materialadmin");
     OnLibraryAdded("unrelated");
     OnLibraryRemoved("unrelated");
     run({"status"});
     assert(printed("Ban provider is Material Admin."));
-    checkBan(Ban_MaterialAdmin, DATABASE_BAN);
+    checkBan(Ban_MaterialAdmin, AUDIT_BAN);
     assert(kicksScheduled == 3);
     providerAccepts = false;
-    checkBan(Ban_MaterialAdmin, DATABASE_LOG_ONLY);
+    checkBan(Ban_MaterialAdmin, AUDIT_LOG_ONLY);
     assert(kicksScheduled == 3);
 
     g_cvBan.IntValue = 0;
     run({"status"});
     assert(printed("Automatic bans are disabled."));
-    checkBan(Ban_None, DATABASE_LOG_ONLY);
+    checkBan(Ban_None, AUDIT_LOG_ONLY);
 
     run({"banlen", "bhop", "15"});
     assert(ban_length_overwrite[CHEAT_BHOP] == 15);

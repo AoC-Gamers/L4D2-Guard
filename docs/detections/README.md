@@ -13,11 +13,19 @@ L4D2 Guard es un anticheat para Left 4 Dead 2 que funciona sobre SourceMod.
 - Aimlock básico.
 - Saltos de línea en nombres de jugador.
 
+## Tickrate de lanzamiento
+
+Al cargar, Guard lee el parámetro de SRCDS `-tickrate` para configurar macros y
+Bhop. Si falta o su valor entero es cero o negativo, usa 30. Por ejemplo, con
+`-tickrate 100` la ventana de macros es de 100 comandos. Con el valor
+predeterminado de 30, el detector de macros queda inactivo. Las ventanas de
+puntería y la compensación de backtrack usan el intervalo efectivo del motor
+para convertir segundos en ticks.
+
 ## Funcionalidades adicionales
 
 - Parche de trampas de ángulo.
 - Expulsión por interpolación superior al límite de `l4d2_guard_max_lerp`.
-- Expulsión por ping excesivo.
   - Desactivada por defecto.
 - Parche contra backtrack.
   - Desactivado por defecto.
@@ -36,7 +44,9 @@ seleccionado está indisponible o es incompatible, la solicitud falla sin
 recurrir a otro proveedor ni programar una expulsión diferida. Con esa
 integración deshabilitada, L4D2 Guard conserva la selección de los demás proveedores.
 
-### L4D2 Guard API v1
+Guard traduce el motivo del ban con el idioma del jugador sancionado antes de enviarlo al proveedor.
+
+### L4D2 Guard API v2
 
 Las integraciones nuevas usan el include [`l4d2_guard.inc`](../../addons/sourcemod/scripting/include/l4d2_guard.inc)
 y la biblioteca `l4d2_guard`. El include identifica la versión de compilación
@@ -56,6 +66,16 @@ detector y pueden contribuir al seguimiento cuando la cuenta se valide.
   de ban de esa carga. Si el ID es inválido, corresponde a un ban o caducó,
   devuelve `false` y conserva el destino. La señal que abre el seguimiento
   se entrega antes de `Tracking_Started`.
+- `L4D2Guard_GetDetectionContext(detectionId, result)` copia un
+  `L4D2GuardDetectionContext` con tipo, AccountID, SteamID64, mapa, arma,
+  categoría de objetivo y posiciones del jugador y del objetivo. Aimbot añade
+  headshot, máscara de señales, delta y delta total. Aimlock añade la categoría
+  y ambas posiciones de la primera muestra. Los campos específicos se interpretan
+  según `result.detection`. La consulta comparte la retención y los errores de
+  `GetDetectionDetails` y funciona con cualquier formato de log, incluso apagado.
+  Los consumidores opcionales que también admiten proveedores v1 comprueban
+  `GetFeatureStatus(FeatureType_Native, "L4D2Guard_GetDetectionContext")`
+  antes de invocarlo.
 - `L4D2Guard_OnTrackingChanged` entrega `Started` y un único cierre para el
   mismo `trackingId`. El ID se conserva al pasar de capítulo mientras
   permanezca activo el seguimiento. Los motivos de cierre son `Expired`,
@@ -75,6 +95,35 @@ distintos. Los forwards son observacionales. El seguimiento comienza con dos se�
 de diez minutos. Aimlock normaliza dos señales crudas cercanas. El cambio de
 capítulo conserva el seguimiento durante una gracia de 120 segundos para
 que vuelva la misma cuenta. Si no vuelve, se cierra como `Disconnected`.
+
+### Satélite SQL
+
+`l4d2_guard_sql.smx` consume el forward de auditoría `L4D2Guard_OnAudit`
+del core incluido en el mismo paquete. Recibe también macros, Bhop, expulsiones
+y resultados de solicitudes de ban. Los forwards de detección y seguimiento
+de Aimbot/Aimlock siguen disponibles para BanSystem.
+
+Conserva `l4d2_guard_database` en el CFG habitual de Guard. Su valor vacío
+desactiva SQL; para habilitarlo, indica el nombre de una entrada de `databases.cfg`.
+El satélite consulta el driver de la conexión: usa `utf8mb4` para `mysql`,
+`UTF8` para `pgsql` y la codificación propia de SQLite para `sqlite`. El satélite aplica el valor al completar la configuración
+del mapa o tras recargarse. Al habilitarlo por primera vez a mitad de un mapa,
+asegúrate de que la ConVar tenga el valor deseado. Las escrituras comienzan al
+terminar la inicialización de la tabla. El satélite escribe la versión del core en `guard_version`
+y el identificador de Steam en `steamid` (SteamID2).
+
+### Scripts de inicialización
+
+El ZIP incluye `configs/sql-init-guard/{pgsql,mysql,sqlite}/` bajo SourceMod.
+Ejecuta `01_create_guard_events.sql` y después `02_create_guard_aim_samples.sql`
+con el cliente del motor correspondiente. En SQLite activa
+`PRAGMA foreign_keys = ON` en cada conexión que escriba. Ambos scripts se pueden
+repetir sobre el mismo esquema. `occurred_at` se expresa en segundos Unix y
+`server_tick` pertenece al mapa e instancia indicados en la fila. Cada evento
+puede tener una muestra para Aimbot, dos ordenadas para Aimlock o ninguna para
+una macro. Las posiciones están en coordenadas del mundo. El satélite actual
+continúa escribiendo en `guard_detections`; estos scripts preparan las tablas
+para la integración del nuevo escritor.
 
 ## Compatibilidad
 
@@ -132,12 +181,6 @@ Una macro es, por ejemplo:
 
 Por eso sus castigos suelen ser más acotados que los de un cheat tradicional. También están desactivadas por defecto en muchos entornos porque no todos los servidores quieren tratarlas como una infracción fuerte.
 
-### ¿Cómo trata L4D2 Guard el ping alto?
-
-No exactamente como castigo permanente.
-
-El módulo opcional de ping alto aplica una expulsión temporal corta, para evitar que un jugador con latencia extrema vuelva a entrar de inmediato tras un simple kick. Está pensado más como una medida operativa que como una detección de cheat.
-
 ## Mensajes de inicio
 
 `l4d2_guard_startup_print` controla el banner de carga y el informe automático de
@@ -175,7 +218,7 @@ reinicios, guarda el valor en `l4d2_guard.cfg`.
 | 32 | Bans | Proveedor elegido y resultado de admisión en BanSystem. |
 | 64 | Tracking | Alta y cierre de seguimientos de puntería. |
 | 128 | ConVar | Respuestas inválidas y consultas que superan el límite de fallos. |
-| 256 | Red | Acciones ante ping o interpolación sobre el límite. |
+| 256 | Red | Acciones ante interpolación sobre el límite. |
 
 Suma los bits para combinar categorías. `l4d2_guard_debug_flags 70` habilita
 Aimbot, Aimlock y Tracking. `511` habilita todas y `0` cierra el archivo.
@@ -192,3 +235,62 @@ En el resultado de BanSystem, `accepted=1` indica admisión de la solicitud.
 | `sm_guard banlen bhop 15` | Fija en 15 minutos el ban por Bhop. |
 | `sm_guard bhop min 7` | Ajusta el mínimo de Bhop en el modo personalizado. |
 | `sm_guard datefmt` | Lista las opciones del formato de fecha. |
+
+### Formato del log de detecciones
+
+Configura `l4d2_guard_log_format` en el CFG del servidor. El valor se aplica
+desde la siguiente escritura. Las rutas son relativas al directorio de SourceMod
+de cada instancia.
+
+| Valor | Formato | Archivo |
+| --- | --- | --- |
+| `0` (predeterminado) | Texto plano | `logs/l4d2_guard.log` |
+| `1` | Valve KeyValues | `logs/l4d2_guard.kv.log` |
+
+El archivo KeyValues es una secuencia de bloques independientes con raíz
+`"l4d2_guard"`. Cada bloque contiene el evento, la versión, el timestamp Unix
+y el mensaje legible. Las detecciones de Aimbot y Aimlock también exponen
+el mapa, el arma y las posiciones como claves individuales. Para importar
+un bloque en SourceMod, activa `SetEscapeSequences(true)` en el lector.
+
+El encabezado del log identifica al jugador con `AccountID` y `SteamID64`.
+Si no hay una identidad de Steam validada, ambos campos muestran `unknown`.
+
+### Contexto de las bajas evaluadas por Aimbot
+
+El aviso y el detalle del forward de detección incluyen la categoría de la víctima
+(`common`, `special`, `survivor` u `other`), el arma y el indicador de headshot
+del evento de muerte. Al terminar el mapa o descargar el plugin, el log muestra
+por categoría las bajas evaluadas (`Evaluated`) y cuántas activaron alguna señal
+de aimbot (`Flagged`). Cada baja marcada cuenta una vez, aunque active varias
+señales o sea la primera sospecha que Guard omite en el log individual.
+
+### Contexto de las comprobaciones de Aimlock
+
+Cada detección reúne dos muestras. El aviso y el forward indican la categoría
+del objetivo en la primera (`FirstTarget`) y en la segunda (`Target`), junto
+con el arma activa en la segunda (`ActiveWeapon`). Las muestras pueden
+corresponder a objetivos distintos. Aimlock observa la mira sin requerir un
+disparo, por lo que el headshot no aplica.
+
+El resumen de Aimlock agrupa por categoría las comprobaciones de objetivos
+(`Evaluated`) y las muestras positivas que pasaron el filtro de proximidad
+(`Flagged`). Un mismo objetivo puede evaluarse varias veces.
+
+Ambos detectores incluyen el mapa y coordenadas mundiales X, Y, Z redondeadas
+a la unidad. `PlayerPos` corresponde a los ojos del jugador y `TargetPos`
+al punto del objetivo usado por el detector. En un común, Guard usa los ojos
+o, si no están disponibles, un punto al 75 % de la altura de sus límites.
+Aimbot captura estas posiciones al procesar la muerte. Aimlock las captura en
+cada muestra y conserva además `FirstPlayerPos` y `FirstTargetPos` para la
+primera. Estas coordenadas ubican la escena, pero no identifican el punto de
+impacto de una bala.
+
+Los informes individuales de Aimbot y Aimlock incluyen el tick del servidor al
+emitir la detección (`ServerTick` en texto y `server_tick` en KeyValues). Es
+el mismo valor que entrega `L4D2Guard_GetDetectionDetails`. En Aimbot la
+evaluación ocurre después de la baja. En Aimlock corresponde a la segunda muestra.
+
+En Auto-Jump y Auto-Shoot, el informe incluye el tick del servidor en que Guard
+detectó el patrón de pulsaciones. El texto usa `ServerTick`, y KeyValues y la
+traza de depuración de macros usan `server_tick`.

@@ -35,9 +35,8 @@ static int aimlock_common_target(int client)
 	return target;
 }
 
-static bool aimlock_check_common(int client, int target, float eyes[3])
+static bool aimlock_check_common(int client, int target, float eyes[3], float point[3])
 {
-	float point[3];
 	get_common_aim_point(target, point);
 
 	if (GetVectorDistance(eyes, point) < 300.0)
@@ -48,6 +47,7 @@ static bool aimlock_check_common(int client, int target, float eyes[3])
 		LogDebug(Debug_Aimlock, "aimlock", "event=target_checked userid=%d target=common", GetClientUserId(client));
 		nextLog[client] = GetEngineTime() + 10.0;
 	}
+	aimlock_evaluated[GuardTarget_Common]++;
 	return is_aimlocking(client, eyes, point);
 }
 
@@ -56,7 +56,8 @@ public Action timer_check_aimlock(Handle timer)
 	float pos[3], pos2[3];
 	int players_processed = 0;
 	bool detected_aimlock[MAXPLAYERS + 1];
-	bool commonLock[MAXPLAYERS + 1];
+	L4D2GuardTarget lockTarget[MAXPLAYERS + 1];
+	float playerPos[MAXPLAYERS + 1][3], targetPos[MAXPLAYERS + 1][3];
 
 	if (!g_cvEnabled.BoolValue || !g_cvAimlock.IntValue)
 		return Plugin_Continue;
@@ -111,18 +112,27 @@ public Action timer_check_aimlock(Handle timer)
 			if (detected_aimlock[client])
 				continue;
 
-			if (is_aimlocking(client, pos, pos2))
+			L4D2GuardTarget category = clientTeam == L4DTeam_Survivor ? GuardTarget_Special : GuardTarget_Survivor;
+			aimlock_evaluated[category]++;
+			if (is_aimlocking(client, pos, pos2)) {
 				detected_aimlock[client] = true;
+				lockTarget[client] = category;
+				targetPos[client] = pos2;
+			}
 		}
 		if (process && !detected_aimlock[client] && common != -1) {
-			commonLock[client] = aimlock_check_common(client, common, pos);
-			detected_aimlock[client] = commonLock[client];
+			detected_aimlock[client] = aimlock_check_common(client, common, pos, targetPos[client]);
+			lockTarget[client] = GuardTarget_Common;
 		}
+		if (detected_aimlock[client])
+			playerPos[client] = pos;
 	}
 
 	for (int i = 1; i <= MaxClients; i++) {
-		if (detected_aimlock[i])
-			l4d2_guard_detected_aimlock(i, commonLock[i]);
+		if (detected_aimlock[i]) {
+			aimlock_flagged[lockTarget[i]]++;
+			l4d2_guard_detected_aimlock(i, lockTarget[i], playerPos[i], targetPos[i]);
+		}
 	}
 
 	return Plugin_Continue;
@@ -169,7 +179,7 @@ static bool is_aimlocking(int client, float pos[3], float pos2[3])
 	return false;
 }
 
-static void l4d2_guard_detected_aimlock(int client, bool common = false)
+static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, const float playerPos[3], const float targetPos[3])
 {
 	if (playerinfo_banned_flags[client][CHEAT_AIMLOCK])
 		return;
@@ -186,17 +196,32 @@ static void l4d2_guard_detected_aimlock(int client, bool common = false)
 
 	if (g_Log.bEnabled(Debug_Aimlock))
 		LogDebug(Debug_Aimlock, "aimlock", "event=lock_sample userid=%d target=%s samples=%d",
-			GetClientUserId(client), common ? "common" : "client", playerinfo_aimlock_sus[client]);
+			GetClientUserId(client), aim_target_names[target], playerinfo_aimlock_sus[client]);
 
-	if (playerinfo_aimlock_sus[client] < 2)
+	static L4D2GuardTarget firstTarget[MAXPLAYERS + 1];
+	static float firstPlayerPos[MAXPLAYERS + 1][3], firstTargetPos[MAXPLAYERS + 1][3];
+	if (playerinfo_aimlock_sus[client] < 2) {
+		firstTarget[client] = target;
+		firstPlayerPos[client] = playerPos;
+		firstTargetPos[client] = targetPos;
 		return;
+	}
 
 	playerinfo_aimlock_sus[client] = 0;
 
 	l4d2_guard_aim_suspicion_note_detection(client);
 
+	int serverTick = GetGameTickCount();
 	char sDetails[512];
-	Format(sDetails, sizeof(sDetails), "Detection: %d", playerinfo_aimlock[client]);
+	char weapon[72], map[PLATFORM_MAX_PATH];
+	GetCurrentMap(map, sizeof(map));
+	if (!GetClientWeapon(client, weapon, sizeof(weapon)) || !weapon[0])
+		strcopy(weapon, sizeof(weapon), "unknown");
+	FormatEx(sDetails, sizeof(sDetails), "Detection: %d | ServerTick: %d | FirstTarget: %s | Target: %s | ActiveWeapon: %s | FirstPlayerPos: (%.0f,%.0f,%.0f) | FirstTargetPos: (%.0f,%.0f,%.0f) | PlayerPos: (%.0f,%.0f,%.0f) | TargetPos: (%.0f,%.0f,%.0f) | Map: %s",
+		playerinfo_aimlock[client], serverTick, aim_target_names[firstTarget[client]], aim_target_names[target], weapon,
+		firstPlayerPos[client][0], firstPlayerPos[client][1], firstPlayerPos[client][2],
+		firstTargetPos[client][0], firstTargetPos[client][1], firstTargetPos[client][2],
+		playerPos[0], playerPos[1], playerPos[2], targetPos[0], targetPos[1], targetPos[2], map);
 
 
 	/* Don't log the first detection. */
@@ -205,7 +230,16 @@ static void l4d2_guard_detected_aimlock(int client, bool common = false)
 	if (g_Log.bEnabled(Debug_Aimlock))
 		LogDebug(Debug_Aimlock, "aimlock", "event=suspicion client=%d count=%d threshold=%d",
 			client, detections, g_cvAimlock.IntValue);
-	L4D2Guard_EmitDetection(client, CHEAT_AIMLOCK, sDetails);
+	L4D2GuardDetectionContext context;
+	strcopy(context.map, sizeof(context.map), map);
+	strcopy(context.weapon, sizeof(context.weapon), weapon);
+	context.target = target;
+	context.playerPos = playerPos;
+	context.targetPos = targetPos;
+	context.firstTarget = firstTarget[client];
+	context.firstPlayerPos = firstPlayerPos[client];
+	context.firstTargetPos = firstTargetPos[client];
+	L4D2Guard_EmitDetection(client, CHEAT_AIMLOCK, sDetails, context, serverTick);
 	if (detections < 2)
 		return;
 	else
@@ -215,17 +249,28 @@ static void l4d2_guard_detected_aimlock(int client, bool common = false)
 		l4d2_guard_warn_admins(client, CHEAT_AIMLOCK, playerinfo_aimlock[client]);
 
 	if (g_cvLog.BoolValue) {
-		l4d2_guard_log_setup_client(client);
+		KeyValues record = l4d2_guard_log_setup_client(client, "aimlock");
+		if (record != null) {
+			record.SetNum("server_tick", serverTick);
+			record.SetString("first_target", aim_target_names[firstTarget[client]]);
+			record.SetString("target", aim_target_names[target]);
+			record.SetVector("first_player_pos", firstPlayerPos[client]);
+			record.SetVector("first_target_pos", firstTargetPos[client]);
+			record.SetString("map", map);
+			record.SetString("weapon", weapon);
+			record.SetVector("player_pos", playerPos);
+			record.SetVector("target_pos", targetPos);
+		}
 		Format(line_buffer, sizeof(line_buffer),
 			"%s is suspected of using an aimlock (%s).",
 			line_buffer, sDetails);
 
-		l4d2_guard_log(true);
+		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue == 2)
 			l4d2_guard_log_extra(client);
 	}
-	database_log(client, "aimlock", playerinfo_aimlock[client]);
+	L4D2Guard_EmitAudit(client, "aimlock", playerinfo_aimlock[client]);
 
 	int banThreshold = g_cvAimlock.IntValue;
 	if (banThreshold > 1 && playerinfo_aimlock[client] >= banThreshold
@@ -233,11 +278,11 @@ static void l4d2_guard_detected_aimlock(int client, bool common = false)
 		playerinfo_banned_flags[client][CHEAT_AIMLOCK] = true;
 
 		if (g_cvLog.BoolValue) {
-			l4d2_guard_log_setup_client(client);
+			KeyValues record = l4d2_guard_log_setup_client(client, "aimlock_threshold");
 			Format(line_buffer, sizeof(line_buffer),
 				"%s reached the Aimlock ban threshold.", line_buffer);
 
-			l4d2_guard_log(true);
+			l4d2_guard_log(true, record);
 
 			if (g_cvLogExtra.IntValue)
 				l4d2_guard_log_extra(client);

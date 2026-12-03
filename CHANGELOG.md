@@ -2,19 +2,29 @@
 
 ## Unreleased
 
-### Cambiado
+### Detecciones y registros
 
-- Identidad visible L4D2 Guard con atribución a Little Anti-Cheat (Lilac). Las traducciones comparten el nuevo prefijo y mantienen sus colores.
-- Carga exclusiva en Left 4 Dead 2. Se retiraron las rutas y los detectores inactivos en ese juego, incluida la sanción por ángulos inválidos. El parche de ángulos sigue disponible.
-- API v1 de L4D2 Guard para Aimbot y Aimlock. El aviso lleva `accountId`, `client`, tipo e ID de detección. El tick y el diagnóstico se consultan por ID. La instantánea permite recuperar seguimientos activos al cargar tarde. `l4d2_guard.smx` reemplaza a `lilac.smx` y registra la biblioteca `l4d2_guard`.
+- Los avisos de Aimbot incluyen mapa, arma, tipo de víctima, headshot y posiciones del jugador y del objetivo al producirse la baja. Aimlock registra el objetivo y ambas posiciones de cada una de sus dos muestras, junto con el arma activa en la segunda.
+- Los informes de Aimbot, Aimlock y macros incluyen el tick del servidor al detectar la señal. Al finalizar el mapa o descargar Guard, el log resume por tipo de objetivo las bajas evaluadas y marcadas por Aimbot y las comprobaciones evaluadas y marcadas por Aimlock.
+- El log identifica al jugador con AccountID y SteamID64. `l4d2_guard_log_format` permite elegir texto plano (`0`, predeterminado) o Valve KeyValues (`1`), cada uno en su propio archivo.
 
-- Los comandos, las ConVars, el registro y las traducciones usan el nombre L4D2 Guard. El instalador traslada las opciones de la configuración anterior.
-- `sm_guard` reúne los comandos de consola `status`, `banlen`, `bhop` y `datefmt`.
-- Se retiró la detección de lerp en cero o por debajo del mínimo. El límite de interpolación alta sigue disponible.
+### API y almacenamiento
+
+- La API v2 añade `L4D2Guard_GetDetectionContext` para consultar por ID los datos estructurados de Aimbot y Aimlock. Conserva los forwards de la v1, la consulta del tick y del diagnóstico, y la instantánea de seguimientos activos para consumidores que cargan tarde.
+- El core emite `L4D2Guard_OnAudit`. El satélite opcional `l4d2_guard_sql.smx` recibe los eventos y escribe en `guard_detections`, con la versión del core en `guard_version`. Usa la conexión de `l4d2_guard_database` y selecciona la codificación según el driver MySQL, PostgreSQL o SQLite. El valor vacío desactiva el registro SQL.
+- El paquete incluye dos scripts de inicialización por motor bajo `configs/sql-init-guard/`. Permiten crear manualmente `guard_events` y `guard_aim_samples` para el futuro registro de eventos y muestras.
+
+### Configuración y compatibilidad
+
+- `l4d2_guard.smx` reemplaza al binario anterior y registra la biblioteca `l4d2_guard`. El plugin carga exclusivamente en Left 4 Dead 2. Se retiraron los detectores inactivos en ese juego y la sanción por ángulos inválidos. El parche de ángulos sigue disponible.
+- Se retiró el control de ping alto, incluido el traslado a espectador y el ban temporal, junto con `l4d2_guard_max_ping` y `l4d2_guard_max_ping_spec`. Se retiró la detección de lerp cero o bajo. La expulsión por interpolación alta queda desactivada por defecto con `l4d2_guard_max_lerp "0"`.
+- Macros y Bhop toman el tickrate del parámetro de lanzamiento `-tickrate`. Si falta o su valor es cero o negativo, usan 30. A ese valor, el detector de macros queda inactivo.
+- Guard traduce el motivo del ban al idioma del jugador sancionado. Se retiró `l4d2_guard_ban_language`.
+- Se actualizaron las descripciones de las ConVars. Los comandos, los registros y las traducciones usan el nombre L4D2 Guard. Las traducciones conservan sus colores y el README recoge la atribución original. El instalador migra las opciones vigentes y `sm_guard` reúne los comandos `status`, `banlen`, `bhop` y `datefmt`.
 
 ### Desarrollo
 
-- Make y GitHub Actions comparten el flujo de compilación y validación del ZIP instalable.
+- Make y GitHub Actions comparten el empaquetado. Los workflows de ramas y releases validan el contenido del ZIP antes de subirlo, incluidos ambos plugins y los seis scripts SQL.
 
 ## 1.8.1
 

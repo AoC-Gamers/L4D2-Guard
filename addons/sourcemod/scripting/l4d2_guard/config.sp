@@ -1,115 +1,105 @@
 void l4d2_guard_config_setup()
 {
 	g_cvStartupPrint = CreateConVar("l4d2_guard_startup_print", "0",
-		"Print automatic startup banner and ban status. 0 = silent, 1 = print.",
+		"Print the startup banner and ban provider status after configuration loads. 0 = silent, 1 = print.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 
 	g_cvEnabled = CreateConVar("l4d2_guard_enable", "1",
-		"Enable L4D2 Guard.",
+		"Enable Guard detection and prevention checks. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvWelcome = CreateConVar("l4d2_guard_welcome", "0",
-		"Welcome connecting players saying that the server is protected.",
+		"Show the Guard welcome message to connecting players. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvSourceIrc = CreateConVar("l4d2_guard_sourceirc", "1",
-		"Enable reflecting log messages to SourceIRC channels flagged with 'l4d2_guard', if SourceIRC is available.",
+		"Relay Guard log messages to SourceIRC channels flagged 'l4d2_guard' when SourceIRC is loaded.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvLog = CreateConVar("l4d2_guard_log", "1",
-		"Enable cheat logging.",
+		"Write detection reports to the Guard log. Use l4d2_guard_log_format to select the file format.",
+		FCVAR_PROTECTED, true, 0.0, true, 1.0);
+	g_cvLogFormat = CreateConVar("l4d2_guard_log_format", "0",
+		"Select the detection log file. 0 = l4d2_guard.log (plain text), 1 = l4d2_guard.kv.log (Valve KeyValues).",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvLogExtra = CreateConVar("l4d2_guard_log_extra", "1",
-		"0 = Disabled.\n1 = Log extra information on player banned.\n2 = Log extra information on everything.",
+		"Include player, map and network details in supported reports. 0 = off, 1 = enforcement and selected reports, 2 = also include suspicion reports.",
 		FCVAR_PROTECTED, true, 0.0, true, 2.0);
 	g_cvLogMisc = CreateConVar("l4d2_guard_log_misc", "0",
-		"Log when players are kicked for misc features, like interp exploits, too high ping and on convar response failure.",
+		"Log kicks for failed ConVar queries or excessive interpolation, and invalid-name reports.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvLogDate = CreateConVar("l4d2_guard_log_date", "{year}/{month}/{day} {hour}:{minute}:{second}",
-		"Which date & time format to use when logging. Run \"sm_guard datefmt\" for available options.",
+		"Date and time format for player log entries. Run sm_guard datefmt to list the supported tokens.",
 		FCVAR_PROTECTED, false, 0.0, false, 0.0);
 	g_cvBan = CreateConVar("l4d2_guard_ban", "1",
-		"Enable banning of cheaters, set to 0 if you want to test L4D2 Guard before fully trusting it with bans.",
+		"Allow Guard to request bans through the active ban provider. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvBanLength = CreateConVar("l4d2_guard_ban_length", "0",
-		"How long bans should last in minutes (0 = forever).",
+		"Default ban duration in minutes. 0 = permanent. Detector-specific durations are set with sm_guard banlen.",
 		FCVAR_PROTECTED, true, 0.0, false, 0.0);
-	g_cvBanLanguage = CreateConVar("l4d2_guard_ban_language", "1",
-		"Ban reason language.\n0 = Use server's language.\n1 = Use the language of the cheater.",
-		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvCheatWarning = CreateConVar("l4d2_guard_cheat_warning", "1",
-		"Alert admins in chat about potential cheaters.",
+		"Notify admins in chat when a detector reports a suspicion. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvAnglesPatch = CreateConVar("l4d2_guard_angles_patch", "1",
-		"Clamp vertical look angles and clear view roll.",
+		"Clamp vertical view angles and reset view roll. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvChatClear = CreateConVar("l4d2_guard_chatclear", "1",
-		"Detect Chat-Clear.\n-1 = Log only.\n0 = Disabled.\n1 = Enabled.",
+		"Detect attempts to clear chat. -1 = log only, 0 = off, 1 = enforce.",
 		FCVAR_PROTECTED, true, -1.0, true, 1.0);
 	g_cvDetectConVar = CreateConVar("l4d2_guard_convar", "1",
-		"Detect basic invalid ConVars.\n-1 = Log only.\n0 = Disabled.\n1 = Enabled.",
+		"Check client ConVar values. -1 = log invalid values, 0 = off, 1 = enforce.",
 		FCVAR_PROTECTED, true, -1.0, true, 1.0);
 	g_cvBhop = CreateConVar("l4d2_guard_bhop", "5",
-		"Bhop detection mode (Negative values = log-only).\n0 = Disabled.\n1&2 = Reserved (Invalid).\n3 = Custom (configurable with sm_guard bhop).\n4 = Low.\n5 = Medium.\n6 = High.",
+		"Select the Bhop preset. 0 = off, 3 = custom (sm_guard bhop), 4 = low, 5 = medium, 6 = high. Use -3 through -6 for log-only mode. Values 1 and 2 are reserved.",
 		FCVAR_PROTECTED, true, -6.0, true, 6.0);
 	g_cvCommonInfectedFlags = CreateConVar("l4d2_guard_common_infected_flags", "3",
-		"Common infected targets: 0 = disabled, 1 = Aimbot, 2 = Aimlock, 3 = both.",
+		"Include common infected as targets. 0 = neither detector, 1 = Aimbot, 2 = Aimlock, 3 = both.",
 		FCVAR_PROTECTED, true, 0.0, true, 3.0);
 	g_cvAimbot = CreateConVar("l4d2_guard_aimbot", "5",
-		"Detect basic Aimbots.\n0 = Disabled.\n1 = Log only.\n5 or more = ban on n'th detection (Minimum possible is 5)",
+		"Aimbot detection threshold. 0 = off, 1 = log only, 2 or higher = request a ban at the configured count (minimum 5 detections).",
 		FCVAR_PROTECTED, true, 0.0, false, 0.0);
 	g_cvAimbotAutoshoot = CreateConVar("l4d2_guard_aimbot_autoshoot", "1",
-		"Detect Autoshoot.",
+		"Include the Autoshoot signal in Aimbot checks on eligible kills. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvAimlock = CreateConVar("l4d2_guard_aimlock", "10",
-		"Detect Aimlock.\n0 = Disabled.\n1 = Log only.\n5 or more = ban on n'th detection (Minimum possible is 5).",
+		"Aimlock detection threshold. 0 = off, 1 = log only, 2 or higher = request a ban at the configured count (minimum 5 detections).",
 		FCVAR_PROTECTED, true, 0.0, false, 0.0);
 	g_cvAimlockLight = CreateConVar("l4d2_guard_aimlock_light", "1",
-		"Only process at most 5 suspicious players for aimlock.\nDO NOT DISABLE THIS UNLESS YOUR SERVER CAN HANDLE IT!",
+		"Limit each Aimlock scan to five eligible queued players. 0 = scan all eligible players, 1 = use the queue.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvBacktrackPatch = CreateConVar("l4d2_guard_backtrack_patch", "0",
-		"Patch Backtrack.\n0 = Disabled (Recommended setting for SMAC compatibility).\n1 = Enabled.",
+		"Apply the Guard backtrack correction to command ticks. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvBacktrackTolerance = CreateConVar("l4d2_guard_backtrack_tolerance", "0",
-		"How tolerant the backtrack patch will be of tickcount changes.\n0 = No tolerance (recommended).\n1+ = n ticks tolerant.",
+		"Number of ticks of variation allowed by the backtrack correction (0 to 3).",
 		FCVAR_PROTECTED, true, 0.0, true, 3.0);
-	g_cvMaxPing = CreateConVar("l4d2_guard_max_ping", "0",
-		"Ban players with too high of a ping for 3 minutes.\nThis is meant to deal with fakelatency, the ban length is just to prevent instant reconnects.\n0 = no ping limit, minimum possible is 100.",
-		FCVAR_PROTECTED, true, 0.0, true, 1000.0);
-	g_cvMaxPingSpectator = CreateConVar("l4d2_guard_max_ping_spec", "0",
-		"Move players with a high ping to spectator and warn them after this many seconds (Minimum possible is 30).",
-		FCVAR_PROTECTED, true, 0.0, true, 90.0);
-	g_cvMaxLerp = CreateConVar("l4d2_guard_max_lerp", "105",
-		"Kicks players attempting to exploit interpolation, any interp higher than this value = kick.\nMinimum value possible = 105 (Default interp in games = 100).\n0 or less than 105 = Disabled.",
+	g_cvMaxLerp = CreateConVar("l4d2_guard_max_lerp", "0",
+		"Kick players whose interpolation exceeds this limit in milliseconds. Values below 105 disable the check.",
 		FCVAR_PROTECTED, true, 0.0, true, 510.0); /* 500 is max possible. */
 	g_cvMacro = CreateConVar("l4d2_guard_macro", "0",
-		"Detect macros.\n-1 = Log only.\n0 = Disabled.\n1 = Enabled.\n2 = Enabled, but no logging.",
+		"Detect repeated jump or attack presses at launch tickrates from 60 to 200. -1 = log only, 0 = off, 1 = enforce and log, 2 = enforce without the detection file entry.",
 		FCVAR_PROTECTED, true, -1.0, true, 2.0);
 	g_cvMacroWarning = CreateConVar("l4d2_guard_macro_warning", "1",
-		"Warning mode for Macro detection:\n0 = No warning.\n1 = Warn player using macro.\n2 = Warn admins on server.\n3 = Warn everyone.",
+		"Choose who receives macro warnings in enforcement modes. 0 = nobody, 1 = player, 2 = admins, 3 = everyone.",
 		FCVAR_PROTECTED, true, 0.0, true, 3.0);
 	g_cvMacroMethod = CreateConVar("l4d2_guard_macro_method", "0",
-		"What to do with players detected of using macros:\n0 = Kick.\n1 = Ban.",
+		"Action at the macro enforcement threshold. 0 = kick, 1 = request a ban.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvMacroMode = CreateConVar("l4d2_guard_macro_mode", "0",
-		"What types of macros to detect:\n0 = All.\n1 = Auto-Jump.\n2 = Auto-Shoot.",
+		"Choose which inputs the macro detector checks. 0 or 3 = both, 1 = jump, 2 = attack.",
 		FCVAR_PROTECTED, true, 0.0, true, 3.0);
 	g_cvFilterName = CreateConVar("l4d2_guard_filter_name", "2",
-		"Filter invalid names (kicks players with invalid names).\n-1 = Log-Only.\n0 = Disabled.\n1 = Enabled, kick only.\n2 = Ban cheaters with newlines in names.",
+		"Handle invalid player names. -1 = log only, 0 = off, 1 = kick, 2 = request a ban for newlines and kick for other invalid characters.",
 		FCVAR_PROTECTED, true, -1.0, true, 2.0);
 	g_cvFilterChat = CreateConVar("l4d2_guard_filter_chat", "1",
-		"Filter invalid characters in chat (block chat messages).",
+		"Block chat messages containing invalid characters. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 	g_cvLossFix = CreateConVar("l4d2_guard_loss_fix", "1",
-		"Ignore some cheat detections for players who have too much packet loss (bad connection to the server).",
+		"Skip selected aim checks when player packet loss exceeds the detector limit. 0 = off, 1 = on.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
-	g_cvDatabase = CreateConVar("l4d2_guard_database", "",
-		"Database to log detections to.\nempty = don't log to database\ndatabase name = log to this database (MySQL & SQLite supported)\nRequires plugin reload or map change to apply.",
-		FCVAR_PROTECTED);
 
 	g_cvLogDate.AddChangeHook(OnLogDateChanged);
 	g_cvBan.AddChangeHook(OnBanChanged);
 	g_cvBhop.AddChangeHook(OnBhopChanged);
 	g_cvBacktrackTolerance.AddChangeHook(OnBacktrackToleranceChanged);
 	g_cvMacro.AddChangeHook(OnMacroChanged);
-	g_cvDatabase.AddChangeHook(OnDatabaseChanged);
 	g_cvSvCheats = FindConVar("sv_cheats");
 	if (g_cvSvCheats != null)
 		g_cvSvCheats.AddChangeHook(OnSvCheatsChanged);
@@ -139,7 +129,8 @@ public void OnConfigsExecuted()
 
 	run_status_ban = false;
 
-	Database_OnConfigExecuted();
+	if (g_cvLog.BoolValue)
+		l4d2_guard_log_first_time_setup();
 }
 
 public Action l4d2_guard_command(int args)
@@ -462,11 +453,6 @@ public void OnMacroChanged(ConVar convar, const char[] oldValue, const char[] ne
 		l4d2_guard_macro_reset_client(client);
 }
 
-public void OnDatabaseChanged(ConVar convar, const char[] oldValue, const char[] newValue)
-{
-	if (strcmp(oldValue, newValue) != 0)
-		PrintToServer("[L4D2 Guard %s] NOTICE: Database setting changes require plugin reload or map change to take effect.", PLUGIN_VERSION);
-}
 
 public void OnSvCheatsChanged(ConVar convar, const char[] oldValue, const char[] newValue)
 {

@@ -49,7 +49,6 @@ void l4d2_guard_reset_client(int client)
 	l4d2_guard_bhop_reset_client(client);
 	l4d2_guard_macro_reset_client(client);
 	l4d2_guard_aimbot_reset_client(client);
-	l4d2_guard_ping_reset_client(client);
 	l4d2_guard_convar_reset_client(client);
 
 	playerinfo_index[client] = 0;
@@ -250,18 +249,47 @@ public Action timer_aim_suspicion_expired(Handle timer, DataPack pack)
 	return Plugin_Continue;
 }
 
-void l4d2_guard_log_setup_client(int client)
+KeyValues new_guard_log_record(const char[] event)
 {
-	char date[512], steamid[64], ip[64];
+	if (!g_cvLogFormat.BoolValue)
+		return null;
+
+	KeyValues record = new KeyValues("l4d2_guard");
+	record.SetEscapeSequences(true);
+	record.SetString("event", event);
+	record.SetString("version", PLUGIN_VERSION);
+	record.SetNum("timestamp", GetTime());
+	return record;
+}
+
+KeyValues l4d2_guard_log_setup_client(int client, const char[] event)
+{
+	char date[512], steamid64[32], accountId[16], ip[64];
 
 	FormatTime(date, sizeof(date), dateformat, GetTime());
 
-	GetClientAuthId(client, AuthId_Steam2, steamid, sizeof(steamid), true);
+	if (GetClientAuthId(client, AuthId_SteamID64, steamid64, sizeof(steamid64), true) && !IsFakeClient(client)) {
+		FormatEx(accountId, sizeof(accountId), "%u", GetSteamAccountID(client));
+	} else {
+		strcopy(accountId, sizeof(accountId), "unknown");
+		strcopy(steamid64, sizeof(steamid64), "unknown");
+	}
 	GetClientIP(client, ip, sizeof(ip), true);
 
 	FormatEx(line_buffer, sizeof(line_buffer),
-		"%s [Version %s] {Name: \"%N\" | SteamID: %s | IP: %s}",
-		date, PLUGIN_VERSION, client, steamid, ip);
+		"%s [Version %s] {Name: \"%N\" | AccountID: %s | SteamID64: %s | IP: %s}",
+		date, PLUGIN_VERSION, client, accountId, steamid64, ip);
+
+	KeyValues record = new_guard_log_record(event);
+	if (record != null) {
+		char name[MAX_NAME_LENGTH];
+		GetClientName(client, name, sizeof(name));
+		record.SetString("name", name);
+		record.SetString("accountid", accountId);
+		record.SetString("steamid64", steamid64);
+		record.SetString("ip", ip);
+	}
+	return record;
 }
 
 void l4d2_guard_log_extra(int client)
@@ -288,15 +316,41 @@ void l4d2_guard_log_extra(int client)
 		GetClientAvgChoke(client, NetFlow_Outgoing),
 		GetClientTime(client), GetGameTime());
 
-	l4d2_guard_log(false);
+	KeyValues record = l4d2_guard_log_setup_client_extra(client, map, weapon, pos, ang);
+	l4d2_guard_log(false, record);
 }
 
-void l4d2_guard_log(bool cleanup)
+KeyValues l4d2_guard_log_setup_client_extra(int client, const char[] map, const char[] weapon, const float pos[3], const float ang[3])
 {
-	Handle file = OpenFile(log_file, "a");
+	KeyValues record = new_guard_log_record("extra");
+	if (record != null) {
+		record.SetNum("userid", GetClientUserId(client));
+		record.SetString("map", map);
+		record.SetString("weapon", weapon);
+		record.SetVector("position", pos);
+		record.SetVector("angles", ang);
+	}
+	return record;
+}
+
+void guard_log_path(bool structured, char[] path, int length)
+{
+	if (structured)
+		BuildPath(Path_SM, path, length, "logs/l4d2_guard.kv.log");
+	else
+		strcopy(path, length, log_file);
+}
+
+// Takes ownership of record. A null record selects the plain-text writer.
+void l4d2_guard_log(bool cleanup, KeyValues record)
+{
+	char path[PLATFORM_MAX_PATH];
+	guard_log_path(record != null, path, sizeof(path));
+	File file = OpenFile(path, "a");
 
 	if (file == null) {
-		PrintToServer("[L4D2 Guard] Cannot open log file.");
+		delete record;
+		LogError("Cannot open log file %s", path);
 		return;
 	}
 
@@ -312,7 +366,16 @@ void l4d2_guard_log(bool cleanup)
 		}
 	}
 
-	WriteFileLine(file, "%s", line_buffer);
+	if (record != null) {
+		record.SetString("message", line_buffer);
+		int length = record.ExportLength + 1;
+		char[] block = new char[length];
+		if (!record.ExportToString(block, length) || !file.WriteString(block, false))
+			LogError("Cannot write KeyValues record to %s", path);
+		delete record;
+	} else {
+		WriteFileLine(file, "%s", line_buffer);
+	}
 	/* Just echo log lines to SourceIRC */
 	if (g_cvSourceIrc.BoolValue && g_Runtime.hasSourceIRC) {
 		/* Note- SourceIRC Expects messages to be clean with no \r or \n, so clean it if not already done. */
@@ -334,7 +397,9 @@ void l4d2_guard_log_first_time_setup()
 	/* Some admins may not understand how to interpret cheat logs
 	 * correctly, thus, we should warn them so they don't panic
 	 * over trivial stuff. */
-	if (!FileExists(log_file, false, NULL_STRING)) {
+	char path[PLATFORM_MAX_PATH];
+	guard_log_path(g_cvLogFormat.BoolValue, path, sizeof(path));
+	if (!FileExists(path, false, NULL_STRING)) {
 		FormatEx(line_buffer, sizeof(line_buffer),
 "=========[Notice]=========\n\
 Thank you for installing L4D2 Guard %s!\n\
@@ -344,7 +409,7 @@ If the suspicions logged are few and rare, they are likely false positives.\n\
 An automatic ban is triggered by 5 or more \"suspicions\" or by one \"detection\".\n\
 If you think a ban may be incorrect, please do not hesitate to let me know.\n\n\
 That is all, have a wonderful day~\n\n\n", PLUGIN_VERSION);
-		l4d2_guard_log(false);
+		l4d2_guard_log(false, new_guard_log_record("notice"));
 	}
 }
 
@@ -366,7 +431,6 @@ BanProvider eSelectBanProvider()
 bool l4d2_guard_ban_client(int client, int cheat)
 {
 	char reason[128];
-	int lang = LANG_SERVER;
 	bool log_only = false;
 
 	/* Banning has been disabled, don't forward the ban and don't ban. */
@@ -408,24 +472,21 @@ bool l4d2_guard_ban_client(int client, int cheat)
 		}
 	}
 
-	if (g_cvBanLanguage.BoolValue)
-		lang = client;
-
 	switch (cheat) {
 	case CHEAT_CHATCLEAR: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_chat_clear", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_chat_clear", client); }
 	case CHEAT_CONVAR: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_convar", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_convar", client); }
 	case CHEAT_BHOP: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_bhop", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_bhop", client); }
 	case CHEAT_AIMBOT: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_aimbot", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_aimbot", client); }
 	case CHEAT_AIMLOCK: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_aimlock", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_aimlock", client); }
 	case CHEAT_MACRO: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_macro", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_macro", client); }
 	case CHEAT_NEWLINE_NAME: { Format(reason, sizeof(reason),
-		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_name_newline", lang); }
+		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_name_newline", client); }
 	default: return false;
 	}
 
@@ -479,7 +540,7 @@ void l4d2_guard_ban_and_audit(int client, int cheat, const char[] detector)
 	int userid = GetClientUserId(client);
 	bool requested = l4d2_guard_ban_client(client, cheat);
 	if (GetClientOfUserId(userid) == client)
-		database_log(client, detector, requested ? DATABASE_BAN : DATABASE_LOG_ONLY);
+		L4D2Guard_EmitAudit(client, detector, requested ? AUDIT_BAN : AUDIT_LOG_ONLY);
 }
 
 public Action timer_kick(Handle timer, int userid)

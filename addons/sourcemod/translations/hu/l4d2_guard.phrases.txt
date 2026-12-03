@@ -22,12 +22,6 @@
 		"hu"		"Túl magas az interp-ed ({1}ms), a maximum megengedett érték: {2}ms. Kérlek állítsd át {3}-ra vagy kevesebbre. (Pl.: cl_interp 0)"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"hu"		"A pinged túl magas. ({1}) A maximális megengedett érték: {2}."
-	}
-
 	"kick_ban_generic"
 	{
 		"hu"		"Banolva lettél erről a szerverről."
@@ -61,16 +55,6 @@
 	"admin_chat_warning_generic"
 	{
 		"hu"		"{1} feltehetően a következőt használja: '{2}' (Észlelések: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"hu"		"A pinged ismét normális. Visszatérhetsz egy csapatba."
-	}
-
-	"chat_ping_warning"
-	{
-		"hu"		"Ha a pinged túl magas marad, {1} másodperc múlva ki leszel dobva ({2} ms / max. {3} ms)."
 	}
 
 	"chat_macro_warning"

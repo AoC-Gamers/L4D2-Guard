@@ -22,12 +22,6 @@
 		"ro"		"Exploit detectat: interp-ul tău este prea mare ({1}ms / {2}ms max). Te rog sa îți setezi cl_interp înapoi la {3} sau mai mic"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"ro"		"Ping-ul tău este prea mare ({1} / {2} max)"
-	}
-
 	"kick_ban_generic"
 	{
 		"ro"		"Ai fost banat pe acest server"
@@ -92,16 +86,6 @@
 	"admin_chat_warning_generic"
 	{
 		"ro"		"{1} este suspect de folosire  '{2}' (Detecții: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"ro"		"Pingul tău a revenit la normal. Te poți alătura din nou unei echipe."
-	}
-
-	"chat_ping_warning"
-	{
-		"ro"		"Vei fi dat afară în {1} secunde dacă pingul rămâne prea mare ({2} ms / max. {3} ms)."
 	}
 
 	"chat_macro_warning"

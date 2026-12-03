@@ -46,6 +46,8 @@ class L4D2GuardApiTests(unittest.TestCase):
             function(source, "L4D2Guard_EmitDetection"),
             function(source, "L4D2Guard_EmitTracking"),
             function(source, "L4D2Guard_EmitBanRequested"),
+            function(source, "detection_history_slot", "int"),
+            function(source, "Native_L4D2GuardGetDetectionContext", "int"),
             function(source, "Native_L4D2GuardGetDetectionDetails", "int"),
             function(source, "Native_L4D2GuardGetTrackingSnapshot", "int"),
         ]
@@ -81,6 +83,20 @@ struct L4D2GuardDetectionDetails {
     int serverTick;
     char details[512];
 };
+struct L4D2GuardDetectionContext {
+    int accountId;
+    L4D2GuardDetection detection;
+    char steamId64[32];
+    float targetPos[3];
+};
+L4D2GuardDetectionContext g_DetectionContexts[L4D2_GUARD_DETECTION_HISTORY], captured;
+constexpr int AuthId_SteamID64 = 1;
+void GetClientAuthId(int, int, char* value, std::size_t size) { std::snprintf(value, size, "1234"); }
+void SetNativeArray(int parameter, const L4D2GuardDetectionContext& row, std::size_t size) {
+    assert(parameter == 2 && size == sizeof(row));
+    captured = row;
+}
+int Native_L4D2GuardGetDetectionContext(int, int);
 struct Records {
     std::vector<AimSuspicionRecord> rows;
     int Length;
@@ -129,7 +145,6 @@ int accounts[] = {0, -147, 42, 0};
 bool is_player_valid(int client) { return client >= 1 && client <= MaxClients; }
 bool IsFakeClient(int client) { return client == 3; }
 int GetSteamAccountID(int client) { return accounts[client]; }
-int GetGameTickCount() { return 1234; }
 struct Notification {
     int kind;
     std::vector<int> cells;
@@ -143,25 +158,32 @@ void Call_Finish() {
     if (notifications.back().kind == detectionForward) {
         assert(notifications.back().cells.size() == 4);
         assert(queryDetection(notifications.back().cells.at(3), detailsDuringForward));
+        assert(Native_L4D2GuardGetDetectionContext(0, 2));
+        assert(captured.accountId == notifications.back().cells[1]);
+        assert(captured.detection == notifications.back().cells[2]);
     }
 }
 ''' + "\n".join(callbacks) + r'''
 int main() {
+    L4D2GuardDetectionContext sample{};
+    sample.targetPos[0] = 250.5f;
     records = {{{-147, CHEAT_AIMBOT, 1, 41, false},
                 {-147, CHEAT_AIMLOCK, 2, 42, true}}, 2};
-    L4D2Guard_EmitDetection(3, CHEAT_AIMBOT, "unavailable");
+    L4D2Guard_EmitDetection(3, CHEAT_AIMBOT, "unavailable", sample, 1234);
     assert(notifications.empty());
-    L4D2Guard_EmitDetection(1, CHEAT_AIMBOT, "first signal");
+    L4D2Guard_EmitDetection(1, CHEAT_AIMBOT, "first signal", sample, 1234);
     assert((notifications.back().cells == std::vector<int>{1, -147, 1, 1}));
     assert(notifications.back().kind == detectionForward && notifications.back().text.empty());
     assert(detailsDuringForward.trackingId == 0 && detailsDuringForward.serverTick == 1234);
     assert(std::string(detailsDuringForward.details) == "first signal");
 
+    assert(captured.targetPos[0] == 250.5f);
+    sample.targetPos[0] = 101;
     auto& aimbot = records.rows[0];
     aimbot.detections = 2;
-    L4D2Guard_EmitDetection(1, CHEAT_AIMBOT, "opens tracking");
+    L4D2Guard_EmitDetection(1, CHEAT_AIMBOT, "opens tracking", sample, 5678);
     assert((notifications.back().cells == std::vector<int>{1, -147, 1, 2}));
-    assert(detailsDuringForward.trackingId == 41 && detailsDuringForward.serverTick == 1234);
+    assert(detailsDuringForward.trackingId == 41 && detailsDuringForward.serverTick == 5678);
     assert(std::string(detailsDuringForward.details) == "opens tracking");
     aimbot.tracking = true;
     L4D2Guard_EmitTracking(1, aimbot, Tracking_Started);
@@ -195,13 +217,16 @@ int main() {
 
     L4D2GuardDetectionDetails result{};
     assert(queryDetection(1, result) && std::string(result.details) == "first signal");
+    assert(Native_L4D2GuardGetDetectionContext(0, 2) && captured.targetPos[0] == 250.5f);
     assert(!queryDetection(3, result) && std::string(result.details) == "first signal");
+    assert(!Native_L4D2GuardGetDetectionContext(0, 2) && captured.targetPos[0] == 250.5f);
     assert(!queryDetection(0, result) && !queryDetection(-1, result));
     while (g_L4D2GuardNextNotificationId < L4D2_GUARD_DETECTION_HISTORY)
-        L4D2Guard_EmitDetection(2, CHEAT_AIMBOT, "later signal");
+        L4D2Guard_EmitDetection(2, CHEAT_AIMBOT, "later signal", sample, 1234);
     assert(queryDetection(1, result));
-    L4D2Guard_EmitDetection(2, CHEAT_AIMBOT, "reused slot");
+    L4D2Guard_EmitDetection(2, CHEAT_AIMBOT, "reused slot", sample, 1234);
     assert(!queryDetection(1, result) && std::string(result.details) == "first signal");
+    assert(!Native_L4D2GuardGetDetectionContext(0, 2));
     assert(queryDetection(g_L4D2GuardNextNotificationId, result));
     assert(std::string(result.details) == "reused slot");
     assert(!queryDetection(g_L4D2GuardNextNotificationId + 1, result));
@@ -212,6 +237,7 @@ int main() {
         code = code.replace("Handle plugin, int numParams", "Handle, int")
         code = code.replace("ArrayList snapshot = view_as<ArrayList>(GetNativeCell(1));",
                             "Snapshot* snapshot = destination;")
+        code = code.replace("sizeof(g_DetectionContexts[].steamId64)", "sizeof(g_DetectionContexts[slot].steamId64)")
         code = code.replace("sizeof(g_DetectionDetails[].details)", "sizeof(g_DetectionDetails[slot].details)")
         code = code.replace("snapshot.", "snapshot->", 4)
         code = code.replace("aim_suspicion_records.", "aim_suspicion_records->")

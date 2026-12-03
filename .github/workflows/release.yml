@@ -156,7 +156,10 @@ jobs:
       - name: Create release archive
         env:
           RELEASE_BASENAME: ${{ needs.prepare-release.outputs.basename }}
-        run: make release PYTHON=python3 RELEASE_BASENAME="${RELEASE_BASENAME}"
+        run: |
+          make release PYTHON=python3 RELEASE_BASENAME="${RELEASE_BASENAME}"
+          unzip -q "dist/release/${RELEASE_BASENAME}.zip" -d "$RUNNER_TEMP/guard-archive"
+          make validate-artifact PYTHON=python3 SOURCEMOD_ARTIFACT_DIR="$RUNNER_TEMP/guard-archive"
 
       - name: Upload release zip artifact
         uses: actions/upload-artifact@v6

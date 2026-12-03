@@ -2,7 +2,8 @@
   "build": {
     "plugins": {
       "root": [
-        "l4d2_guard"
+        "l4d2_guard",
+        "l4d2_guard_sql"
       ]
     }
   },
@@ -11,7 +12,8 @@
       "sourcemod": {
         "scripting": {
           "files": [
-            "l4d2_guard.sp"
+            "l4d2_guard.sp",
+            "l4d2_guard_sql.sp"
           ],
           "dirs": [
             "l4d2_guard"
@@ -20,6 +22,28 @@
             "files": [
               "l4d2_guard.inc"
             ]
+          }
+        },
+        "configs": {
+          "sql-init-guard": {
+            "pgsql": {
+              "files": [
+                "01_create_guard_events.sql",
+                "02_create_guard_aim_samples.sql"
+              ]
+            },
+            "mysql": {
+              "files": [
+                "01_create_guard_events.sql",
+                "02_create_guard_aim_samples.sql"
+              ]
+            },
+            "sqlite": {
+              "files": [
+                "01_create_guard_events.sql",
+                "02_create_guard_aim_samples.sql"
+              ]
+            }
           }
         },
         "translations": {

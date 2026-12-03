@@ -1,5 +1,5 @@
 /*
-	Little Anti-Cheat
+	L4D2 Guard
 	Copyright (C) 2018-2023 J_Tanzanite
 	L4D2 Guard: modified by AoC-Gamers on 2026-12-01 for Left 4 Dead 2.
 
@@ -46,7 +46,6 @@
 #include "l4d2_guard/bhop.sp"
 #include "l4d2_guard/config.sp"
 #include "l4d2_guard/convar.sp"
-#include "l4d2_guard/database.sp"
 #include "l4d2_guard/macro.sp"
 #include "l4d2_guard/network.sp"
 #include "l4d2_guard/stock.sp"
@@ -99,12 +98,13 @@ public void OnPluginStart()
 	L4D2Guard_CreateForwards();
 
 	CreateTimer(QUERY_TIMER, timer_query, _, TIMER_REPEAT);
-	CreateTimer(5.0, timer_check_ping, _, TIMER_REPEAT);
 	CreateTimer(5.0, timer_check_lerp, _, TIMER_REPEAT);
 	CreateTimer(0.5, timer_check_aimlock, _, TIMER_REPEAT);
 	CreateTimer(60.0 * 5.0, timer_decrement_macro, _, TIMER_REPEAT);
 
-	tick_rate = RoundToNearest(1.0 / GetTickInterval());
+	tick_rate = GetCommandLineParamInt("-tickrate", 30);
+	if (tick_rate <= 0)
+		tick_rate = 30;
 
 	/* Ignore low tickrates. */
 	macro_max = (tick_rate >= 60 && tick_rate <= MACRO_LOG_LENGTH) ? 20 : 0;
@@ -125,8 +125,6 @@ public void OnPluginStart()
 	/* This sets up convars and such. */
 	l4d2_guard_config_setup();
 
-	if (g_cvLog.BoolValue)
-		l4d2_guard_log_first_time_setup();
 }
 
 public void OnAllPluginsLoaded()
@@ -148,6 +146,7 @@ public APLRes AskPluginLoad2(Handle hMyself, bool bLate, char[] sError, int err_
 	g_Runtime.lateLoad = bLate;
 	CreateNative("L4D2Guard_GetTrackingSnapshot", Native_L4D2GuardGetTrackingSnapshot);
 	CreateNative("L4D2Guard_GetDetectionDetails", Native_L4D2GuardGetDetectionDetails);
+	CreateNative("L4D2Guard_GetDetectionContext", Native_L4D2GuardGetDetectionContext);
 	RegPluginLibrary("l4d2_guard");
 
 	/* Build the log path for the file in case the user has overridden sm_basepath. */
@@ -314,8 +313,14 @@ public Action timer_aim_tracking_map_carry_cleanup(Handle timer)
 	return Plugin_Continue;
 }
 
+public void OnMapEnd()
+{
+	aim_finish_map_stats();
+}
+
 public void OnPluginEnd()
 {
+	aim_finish_map_stats();
 	for (int i = aim_suspicion_records.Length - 1; i >= 0; i--)
 		l4d2_guard_aim_suspicion_remove_record(i, Tracking_PluginUnload);
 	g_Log.Close();

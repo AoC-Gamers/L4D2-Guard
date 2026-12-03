@@ -1,5 +1,6 @@
 #define L4D2_GUARD_DETECTION_HISTORY 256
 
+GlobalForward g_AuditForward;
 Handle g_L4D2GuardDetectionForward;
 Handle g_L4D2GuardTrackingForward;
 Handle g_L4D2GuardBanForward;
@@ -7,8 +8,12 @@ int g_L4D2GuardNextNotificationId;
 static int g_DetectionIds[L4D2_GUARD_DETECTION_HISTORY];
 static L4D2GuardDetectionDetails g_DetectionDetails[L4D2_GUARD_DETECTION_HISTORY];
 
+static L4D2GuardDetectionContext g_DetectionContexts[L4D2_GUARD_DETECTION_HISTORY];
+
 void L4D2Guard_CreateForwards()
 {
+	g_AuditForward = new GlobalForward("L4D2Guard_OnAudit", ET_Ignore, Param_Cell, Param_String, Param_Cell,
+		Param_Float, Param_Float, Param_Array, Param_String);
 	g_L4D2GuardDetectionForward = CreateGlobalForward("L4D2Guard_OnDetection", ET_Ignore,
 		Param_Cell, Param_Cell, Param_Cell, Param_Cell);
 	g_L4D2GuardTrackingForward = CreateGlobalForward("L4D2Guard_OnTrackingChanged", ET_Ignore,
@@ -36,7 +41,7 @@ int L4D2Guard_FindTrackingId(int accountId, int cheat, bool includeOpening)
 	return 0;
 }
 
-void L4D2Guard_EmitDetection(int client, int cheat, const char[] details)
+void L4D2Guard_EmitDetection(int client, int cheat, const char[] details, const L4D2GuardDetectionContext context, int serverTick)
 {
 	if (g_L4D2GuardDetectionForward == null || !is_player_valid(client) || IsFakeClient(client))
 		return;
@@ -47,8 +52,12 @@ void L4D2Guard_EmitDetection(int client, int cheat, const char[] details)
 	int detectionId = ++g_L4D2GuardNextNotificationId;
 	int slot = detectionId & (L4D2_GUARD_DETECTION_HISTORY - 1);
 	g_DetectionIds[slot] = detectionId;
+	g_DetectionContexts[slot] = context;
+	g_DetectionContexts[slot].accountId = accountId;
+	g_DetectionContexts[slot].detection = L4D2Guard_AimDetection(cheat);
+	GetClientAuthId(client, AuthId_SteamID64, g_DetectionContexts[slot].steamId64, sizeof(g_DetectionContexts[].steamId64));
 	g_DetectionDetails[slot].trackingId = L4D2Guard_FindTrackingId(accountId, cheat, true);
-	g_DetectionDetails[slot].serverTick = GetGameTickCount();
+	g_DetectionDetails[slot].serverTick = serverTick;
 	strcopy(g_DetectionDetails[slot].details, sizeof(g_DetectionDetails[].details), details);
 
 	Call_StartForward(g_L4D2GuardDetectionForward);
@@ -96,17 +105,33 @@ void L4D2Guard_EmitBanRequested(int client, int cheat, int minutes, const char[]
 	Call_Finish();
 }
 
-public int Native_L4D2GuardGetDetectionDetails(Handle plugin, int numParams)
+static int detection_history_slot(int detectionId)
 {
-	int detectionId = GetNativeCell(1);
 	if (detectionId <= 0 || detectionId > g_L4D2GuardNextNotificationId
 		|| g_L4D2GuardNextNotificationId - detectionId >= L4D2_GUARD_DETECTION_HISTORY)
-		return false;
+		return -1;
 
 	int slot = detectionId & (L4D2_GUARD_DETECTION_HISTORY - 1);
 	if (g_DetectionIds[slot] != detectionId)
-		return false;
+		return -1;
 
+	return slot;
+}
+
+public int Native_L4D2GuardGetDetectionContext(Handle plugin, int numParams)
+{
+	int slot = detection_history_slot(GetNativeCell(1));
+	if (slot == -1)
+		return false;
+	SetNativeArray(2, g_DetectionContexts[slot], sizeof(L4D2GuardDetectionContext));
+	return true;
+}
+
+public int Native_L4D2GuardGetDetectionDetails(Handle plugin, int numParams)
+{
+	int slot = detection_history_slot(GetNativeCell(1));
+	if (slot == -1)
+		return false;
 	SetNativeArray(2, g_DetectionDetails[slot], sizeof(L4D2GuardDetectionDetails));
 	return true;
 }
@@ -132,4 +157,21 @@ public int Native_L4D2GuardGetTrackingSnapshot(Handle plugin, int numParams)
 		snapshot.PushArray(row, sizeof(row));
 	}
 	return snapshot.Length;
+}
+
+void L4D2Guard_EmitAudit(int client, const char[] detector, int disposition, float data1 = 0.0, float data2 = 0.0)
+{
+	if (g_AuditForward.FunctionCount == 0)
+		return;
+	float angles[3];
+	get_player_log_angles(client, 0, true, angles);
+	Call_StartForward(g_AuditForward);
+	Call_PushCell(client);
+	Call_PushString(detector);
+	Call_PushCell(disposition);
+	Call_PushFloat(data1);
+	Call_PushFloat(data2);
+	Call_PushArray(angles, sizeof(angles));
+	Call_PushString(PLUGIN_VERSION);
+	Call_Finish();
 }

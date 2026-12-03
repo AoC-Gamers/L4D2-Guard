@@ -22,12 +22,6 @@
 		"nl"		"Exploit gedetecteerd: Je interp is te hoog ({1}ms / {2}ms max). Zet cl_interp terug naar {3} of lager"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"nl"		"Je ping is te hoog ({1} / {2} max)"
-	}
-
 	"kick_ban_generic"
 	{
 		"nl"		"Je bent verbannen van deze server"
@@ -61,16 +55,6 @@
 	"admin_chat_warning_generic"
 	{
 		"nl"		"{1} wordt verdacht van het gebruik van '{2}' (Detecties: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"nl"		"Je ping is weer normaal. Je kunt terugkeren naar een team."
-	}
-
-	"chat_ping_warning"
-	{
-		"nl"		"Je wordt over {1} seconden verwijderd als je ping te hoog blijft ({2} ms / max. {3} ms)."
 	}
 
 	"chat_macro_warning"

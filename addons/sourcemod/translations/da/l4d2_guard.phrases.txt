@@ -22,12 +22,6 @@
 		"da"		"Exploit opdaget: Din interp er for høj ({1}ms / {2}ms max). Venlist sæt din cl_interp tilbage til {3} eller lavere"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"da"		"Din ping er for høj ({1} / {2} max)"
-	}
-
 	"kick_ban_generic"
 	{
 		"da"		"Du er blevet banned fra denne server"
@@ -92,16 +86,6 @@
 	"admin_chat_warning_generic"
 	{
 		"da"		"{1} mistænkes for at bruge '{2}' (Antal registreringer: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"da"		"Din ping er normal igen. Du kan slutte dig til et hold igen."
-	}
-
-	"chat_ping_warning"
-	{
-		"da"		"Du bliver smidt ud om {1} sekunder, hvis din ping forbliver for høj ({2} ms / maks. {3} ms)."
 	}
 
 	"chat_macro_warning"

@@ -20,11 +20,6 @@
 		"se"		"Exploit Upptäckt: Din interp är för hög ({1}ms / {2}ms max). Var god sätt din cl_interp tillbaka till {3} eller lägre"
 	}
 
-	"tban_ping_high"
-	{
-		"se"		"Din ping är för hög ({1} / {2} max)"
-	}
-
 	"kick_ban_generic"
 	{
 		"se"		"Du har blivit bannlyst från denna server"
@@ -89,16 +84,6 @@
 	"admin_chat_warning_generic"
 	{
 		"sv"		"{1} misstänks använda '{2}' (Antal upptäckter: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"sv"		"Din ping är normal igen. Du kan gå med i ett lag igen."
-	}
-
-	"chat_ping_warning"
-	{
-		"sv"		"Om din ping förblir för hög blir du utkastad om {1} sekunder ({2} ms / max {3} ms)."
 	}
 
 	"chat_macro_warning"

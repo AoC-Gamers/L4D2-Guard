@@ -22,12 +22,6 @@
 		"no"		"Exploit oppdaget: Interpen din er for høy ({1}ms / {2}ms maks). Sett ned din cl_interp til {3} eller lavere"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"no"		"Nettverk forsinkelsen (Ping) din er for høy ({1} / {2} maks)"
-	}
-
 	"kick_ban_generic"
 	{
 		"no"		"Du har blitt utestengt fra denne serveren på grunn av juksing"
@@ -92,16 +86,6 @@
 	"admin_chat_warning_generic"
 	{
 		"no"		"{1} mistenkes for å bruke '{2}' (Oppdagelser: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"no"		"Pingen din er normal igjen. Du kan bli med på et lag igjen."
-	}
-
-	"chat_ping_warning"
-	{
-		"no"		"Du blir kastet ut om {1} sekunder hvis pingen fortsatt er for høy ({2} ms / maks. {3} ms)."
 	}
 
 	"chat_macro_warning"

@@ -177,7 +177,10 @@ jobs:
       - name: Create release archive
         env:
           RELEASE_BASENAME: ${{ steps.meta.outputs.basename }}
-        run: make release PYTHON=python3 RELEASE_BASENAME="${RELEASE_BASENAME}"
+        run: |
+          make release PYTHON=python3 RELEASE_BASENAME="${RELEASE_BASENAME}"
+          unzip -q "dist/release/${RELEASE_BASENAME}.zip" -d "$RUNNER_TEMP/guard-archive"
+          make validate-artifact PYTHON=python3 SOURCEMOD_ARTIFACT_DIR="$RUNNER_TEMP/guard-archive"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f

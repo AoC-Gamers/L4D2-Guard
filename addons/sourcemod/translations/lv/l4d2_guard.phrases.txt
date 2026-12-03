@@ -22,12 +22,6 @@
 		"lv"		"Exploits atklāts: Tavs interp ir pārāk liels ({1}ms / {2}ms max). Lūdzu uzstādi cl_interp atpakaļ uz {3} vai zemāk"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"lv"		"Tavs pings ir pārāk liels ({1} / {2} max)"
-	}
-
 	"kick_ban_generic"
 	{
 		"lv"		"Tu tiki banots no šī servera"
@@ -92,16 +86,6 @@
 	"admin_chat_warning_generic"
 	{
 		"lv"		"{1} Tiek turēts aizdomās par '{2}' (Detections: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"lv"		"Tavs ping atkal ir normāls. Vari atgriezties komandā."
-	}
-
-	"chat_ping_warning"
-	{
-		"lv"		"Ja tavs ping joprojām būs pārāk augsts, pēc {1} sekundēm tiksi izmests ({2} ms / maks. {3} ms)."
 	}
 
 	"chat_macro_warning"

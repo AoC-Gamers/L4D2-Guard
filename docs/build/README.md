@@ -32,6 +32,7 @@ El [mapa de paquete](../../scripts/package/package-map.json) declara los
 entrypoints, sus destinos y los archivos que acompañan a cada plugin.
 
 - `l4d2_guard.sp` → `addons/sourcemod/plugins/l4d2_guard.smx`
+- `l4d2_guard_sql.sp` → `addons/sourcemod/plugins/l4d2_guard_sql.smx` (registro SQL opcional)
 
 Consulta la atribución a Little Anti-Cheat y los términos de licencia en el encabezado de `l4d2_guard.sp` y en `LICENSE`. La revisión asociada al artefacto contiene el árbol de fuentes completo para compilarlo.
 El ZIP incluye las fuentes SourcePawn de producto, los recursos seleccionados, el
@@ -48,8 +49,7 @@ Los mensajes de chat usan `colors.inc` 1.3.2, de exvel con ediciones de
 Popoklopsi, Powerlord y Bara. El include está disponible en el árbol de
 fuentes para compilar el plugin.
 
-L4D2 Guard usa los stocks de Left4DHooks para consultar equipos, pasar a
-espectadores y obtener el arma activa. Los includes de Left4DHooks y sus
+L4D2 Guard usa los stocks de Left4DHooks para consultar equipos y obtener el arma activa. Los includes de Left4DHooks y sus
 avisos están en el árbol de fuentes. En ejecución bastan las APIs de
 SourceMod y SDKTools que llaman esos stocks.
 

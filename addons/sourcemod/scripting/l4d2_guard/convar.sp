@@ -55,18 +55,18 @@ public Action timer_query(Handle timer)
 		if (++query_failed[i] > QUERY_MAX_FAILURES) {
 			LogDebug(Debug_ConVar, "convar", "event=query_timeout client=%d failures=%d", i, query_failed[i]);
 			if (g_cvLogMisc.BoolValue) {
-				l4d2_guard_log_setup_client(i);
+				KeyValues record = l4d2_guard_log_setup_client(i, "query_timeout");
 				Format(line_buffer, sizeof(line_buffer),
 					"%s was kicked for failing to respond to %d queries in %.0f seconds.",
 					line_buffer, QUERY_MAX_FAILURES,
 					QUERY_TIMER * QUERY_MAX_FAILURES);
 
-				l4d2_guard_log(true);
+				l4d2_guard_log(true, record);
 
 				if (g_cvLogExtra.IntValue == 2)
 					l4d2_guard_log_extra(i);
 			}
-			database_log(i, "cvar_query_failure", DATABASE_KICK, float(QUERY_MAX_FAILURES), QUERY_TIMER * QUERY_MAX_FAILURES);
+			L4D2Guard_EmitAudit(i, "cvar_query_failure", AUDIT_KICK, float(QUERY_MAX_FAILURES), QUERY_TIMER * QUERY_MAX_FAILURES);
 
 			KickClient(i, "[L4D2 Guard] %T", "kick_query_failure", i);
 		}
@@ -116,12 +116,12 @@ public void query_reply(QueryCookie cookie, int client, ConVarQueryResult result
 
 
 	if (g_cvLog.BoolValue) {
-		l4d2_guard_log_setup_client(client);
+		KeyValues record = l4d2_guard_log_setup_client(client, "invalid_convar");
 		Format(line_buffer, sizeof(line_buffer),
 			"%s was detected using an invalid ConVar (%s).",
 			line_buffer, sDetails);
 
-		l4d2_guard_log(true);
+		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue)
 			l4d2_guard_log_extra(client);

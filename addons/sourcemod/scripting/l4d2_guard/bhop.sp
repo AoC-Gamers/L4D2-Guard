@@ -103,16 +103,16 @@ static void l4d2_guard_detected_bhop(int client, bool force_log, bool banning)
 		l4d2_guard_warn_admins(client, CHEAT_BHOP, detections[client]);
 
 	if (g_cvLog.BoolValue) {
-		l4d2_guard_log_setup_client(client);
+		KeyValues record = l4d2_guard_log_setup_client(client, "bhop");
 		Format(line_buffer, sizeof(line_buffer),
 			"%s is suspected of using Bhop (%s).",
 			line_buffer, sDetails);
-		l4d2_guard_log(true);
+		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue == 2)
 			l4d2_guard_log_extra(client);
 	}
-	database_log(client, "bhop", detections[client], float(perfect_bhops[client]), float(jump_ticks[client]));
+	L4D2Guard_EmitAudit(client, "bhop", detections[client], float(perfect_bhops[client]), float(jump_ticks[client]));
 
 	if (detections[client] >= bhop_settings[BHOP_INDEX_TOTAL])
 		l4d2_guard_ban_bhop(client);
@@ -127,11 +127,11 @@ static void l4d2_guard_ban_bhop(int client)
 	playerinfo_banned_flags[client][CHEAT_BHOP] = true;
 
 	if (g_cvLog.BoolValue) {
-		l4d2_guard_log_setup_client(client);
+		KeyValues record = l4d2_guard_log_setup_client(client, "bhop_threshold");
 		Format(line_buffer, sizeof(line_buffer),
 			"%s reached the Bhop ban threshold.",
 			line_buffer);
-		l4d2_guard_log(true);
+		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue)
 			l4d2_guard_log_extra(client);

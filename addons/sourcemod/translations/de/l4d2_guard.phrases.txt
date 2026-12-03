@@ -22,12 +22,6 @@
                 "de"            "Exploit entdeckt: Ihr Interp ist zu hoch ({1}ms / {2}ms max). Bitte stellen Sie Ihre cl_interp zurück auf {3} oder niedriger ein"
         }
 
-        "tban_ping_high"
-        {
-                "#format"       "{1:.0f},{2:d}"
-                "de"            "Ihr Ping ist zu hoch ({1} / {2} max)"
-        }
-
         "kick_ban_generic"
         {
                 "de"            "Sie wurden von diesem Server ausgeschlossen"
@@ -61,16 +55,6 @@
         "admin_chat_warning_generic"
         {
                 "de"            "{1} steht im Verdacht, '{2}' zu verwenden (Erkennungen: {3})"
-        }
-
-        "chat_ping_recovered"
-        {
-                "de"            "Dein Ping ist wieder normal. Du kannst erneut einem Team beitreten."
-        }
-
-        "chat_ping_warning"
-        {
-                "de"            "Wenn dein Ping zu hoch bleibt, wirst du in {1} Sekunden gekickt ({2} ms / max. {3} ms)."
         }
 
         "chat_macro_warning"

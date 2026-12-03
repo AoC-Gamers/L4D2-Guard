@@ -6,7 +6,7 @@ Anticheat para servidores de Left 4 Dead 2 con SourceMod, basado en [Little Anti
 
 Instala SourceMod y extrae el ZIP de L4D2 Guard correspondiente a tu versión desde [GitHub Releases](https://github.com/AoC-Gamers/L4D2-Guard/releases) en el directorio del juego. El paquete incluye el plugin, las traducciones y el include público.
 
-El paquete contiene `addons/sourcemod/plugins/l4d2_guard.smx`. El instalador AoC lo coloca en `plugins/anticheat`. Las integraciones usan [L4D2 Guard API v1](docs/detections/README.md#l4d2-guard-api-v1).
+El paquete contiene el detector `l4d2_guard.smx` y el satélite opcional `l4d2_guard_sql.smx`. El instalador AoC los coloca en `plugins/anticheat`. Las integraciones usan [L4D2 Guard API v2](docs/detections/README.md#l4d2-guard-api-v2).
 
 Consulta [detecciones, compatibilidad e integración](docs/detections/README.md) y las [notas del autor original](docs/project/README.md).
 

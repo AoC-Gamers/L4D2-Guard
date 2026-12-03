@@ -22,12 +22,6 @@
 		"fi"		"Exploit havaittu: sinun interp on liian korkea ({1}ms / {2}ms max). Aseta cl_interp takaisin {3} tai matalemmaksi"
 	}
 
-	"tban_ping_high"
-	{
-		"#format"	"{1:.0f},{2:d}"
-		"fi"		"Viiveesi on liian korkea ({1} / {2} max)"
-	}
-
 	"kick_ban_generic"
 	{
 		"fi"		"Sinut on bannattu tältä palvelimelta"
@@ -92,16 +86,6 @@
 	"admin_chat_warning_generic"
 	{
 		"fi"		"{1}:n epäillään käyttävän toimintoa '{2}' (Havaintoja: {3})"
-	}
-
-	"chat_ping_recovered"
-	{
-		"fi"		"Viiveesi on taas normaali. Voit liittyä takaisin joukkueeseen."
-	}
-
-	"chat_ping_warning"
-	{
-		"fi"		"Sinut poistetaan {1} sekunnin kuluttua, jos viive pysyy liian suurena ({2} ms / enintään {3} ms)."
 	}
 
 	"chat_macro_warning"
