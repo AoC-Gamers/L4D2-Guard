@@ -22,35 +22,6 @@ static bool aimlock_skip_target(int client, int target, L4DTeam clientTeam)
 		|| GetGameTime() - playerinfo_time_teleported[target] < 2.0;
 }
 
-/* Only the common currently in the survivor's sights is a candidate. */
-static int aimlock_common_target(int client)
-{
-	if (!(g_cvCommonInfectedFlags.IntValue & Common_Aimlock) || L4D_GetClientTeam(client) != L4DTeam_Survivor)
-		return -1;
-
-	int target = GetClientAimTarget(client, false);
-	if (!is_common_infected(target) || GetEntProp(target, Prop_Data, "m_iHealth") <= 0)
-		return -1;
-
-	return target;
-}
-
-static bool aimlock_check_common(int client, int target, float eyes[3], float point[3])
-{
-	get_common_aim_point(target, point);
-
-	if (GetVectorDistance(eyes, point) < 300.0)
-		return false;
-
-	static float nextLog[MAXPLAYERS + 1];
-	if (g_Log.bEnabled(Debug_Aimlock) && GetEngineTime() >= nextLog[client]) {
-		LogDebug(Debug_Aimlock, "aimlock", "event=target_checked userid=%d target=common", GetClientUserId(client));
-		nextLog[client] = GetEngineTime() + 10.0;
-	}
-	aimlock_evaluated[GuardTarget_Common]++;
-	return is_aimlocking(client, eyes, point);
-}
-
 public Action timer_check_aimlock(Handle timer)
 {
 	float pos[3], pos2[3];
@@ -77,14 +48,12 @@ public Action timer_check_aimlock(Handle timer)
 		if (aimlock_skip_player(client))
 			continue;
 
-		int common = aimlock_common_target(client);
-		if (g_cvAimlockLight.BoolValue && !l4d2_guard_is_player_in_aimlock_que(client)) {
-			if (common == -1)
-				continue;
-			l4d2_guard_aimlock_light_test(client);
-			if (!l4d2_guard_is_player_in_aimlock_que(client))
-				continue;
-		}
+		if (g_cvAimlockLight.BoolValue && !l4d2_guard_is_player_in_aimlock_que(client))
+			continue;
+
+		// A survivor aiming at a common belongs to the shot-based observation path.
+		if (L4D_GetClientTeam(client) == L4DTeam_Survivor && is_common_infected(GetClientAimTarget(client, false)))
+			continue;
 
 		GetClientEyePosition(client, pos);
 		L4DTeam clientTeam = L4D_GetClientTeam(client);
@@ -119,10 +88,6 @@ public Action timer_check_aimlock(Handle timer)
 				lockTarget[client] = category;
 				targetPos[client] = pos2;
 			}
-		}
-		if (process && !detected_aimlock[client] && common != -1) {
-			detected_aimlock[client] = aimlock_check_common(client, common, pos, targetPos[client]);
-			lockTarget[client] = GuardTarget_Common;
 		}
 		if (detected_aimlock[client])
 			playerPos[client] = pos;

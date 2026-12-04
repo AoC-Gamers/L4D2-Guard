@@ -142,7 +142,11 @@ SourceMod por SteamID, con la duración y el motivo del detector. SourceMod
 gestiona la expulsión. Una solicitud rechazada queda en la auditoría como
 solo registro y una detección posterior puede reintentarla.
 
-La máscara `l4d2_guard_common_infected_flags` selecciona los detectores que evalúan comunes para supervivientes. Los valores son `0` desactivado, `1` Aimbot, `2` Aimlock y `3` ambos (predeterminado). Aimbot analiza bajas por disparo y Aimlock muestrea el común en la mira.
+La máscara `l4d2_guard_common_infected_flags` selecciona los detectores que evalúan comunes para supervivientes. Los valores son `0` desactivado, `1` Aimbot, `2` Aimlock y `3` ambos (predeterminado). Cada detector respeta también su propio ConVar. Para comunes, ambos observan únicamente cambios de blanco entre disparos letales. Autoshoot queda fuera: las bajas de comunes tampoco incrementan ni reinician su racha.
+
+En la prueba de Vanilla DEV cada disparo puede aportar una sola baja. La primera baja alineada con la mira sirve de referencia. Para registrar la siguiente, debe corresponder a otro común en otra dirección y llegar en un segundo como máximo. Guard examina los comandos entre ambos disparos. Busca un giro de más de 10° que sale de la dirección anterior y deja la mira a 5° o menos del nuevo blanco, reduciendo el error angular a menos de un quinto. Aimlock requiere además un giro de más de 20°, una reducción a menos de un décimo y más de 0,1 s de alineación hasta el tiro. La dirección de referencia se calcula con la posición del blanco al morir. Estos criterios experimentales pueden omitir cambios reales, especialmente a corta distancia o con blancos en movimiento.
+
+El evento de log `common_aim_observation` identifica los blancos por referencias de entidad con número de serie, los ticks de los dos disparos, el arma, el mapa, el ángulo del giro y el tiempo entre tiros y de alineación. Las dos señales se guardan juntas si coinciden. Las observaciones sólo alimentan el log y el resumen del mapa. Quedan fuera de sospechas, seguimiento, forwards de detección y sanciones.
 
 ## Eventos del juego
 
@@ -153,7 +157,7 @@ recogidas en el [catálogo de eventos](../l4d2_game_events.json).
 | --- | --- | --- |
 | `map_transition` | Ninguno | Conserva el seguimiento de Aimbot y Aimlock al cambiar de capítulo. |
 | `weapon_fire` | `userid`, `weaponid` | Asocia el arma disparada al comando actual. |
-| `player_death` | `attacker`, `userid`, `entityid`, `type`, `weapon` | Evalúa bajas de jugadores y, con el bit 1, bajas de comunes por disparos. |
+| `player_death` | `attacker`, `userid`, `entityid`, `type`, `weapon` | Evalúa bajas de jugadores y, según la máscara de comunes, registra cambios de blanco por disparo. |
 | `player_spawn` | `userid` (`short`) | Inicia la gracia por aparición. |
 | `player_changename` | `userid` (`short`) y `newname` (`string`) | Valida el nuevo nombre del jugador. |
 
@@ -265,7 +269,7 @@ Si no hay una identidad de Steam validada, ambos campos muestran `unknown`.
 ### Contexto de las bajas evaluadas por Aimbot
 
 El aviso y el detalle del forward de detección incluyen la categoría de la víctima
-(`common`, `special`, `survivor` u `other`), el arma y el indicador de headshot
+(`special`, `survivor` u `other`), el arma y el indicador de headshot
 del evento de muerte. Al terminar el mapa o descargar el plugin, el log muestra
 por categoría las bajas evaluadas (`Evaluated`) y cuántas activaron alguna señal
 de aimbot (`Flagged`). Cada baja marcada cuenta una vez, aunque active varias
@@ -273,7 +277,7 @@ señales o sea la primera sospecha que Guard omite en el log individual.
 
 ### Contexto de las comprobaciones de Aimlock
 
-Cada detección reúne dos muestras. El aviso y el forward indican la categoría
+Para objetivos con slot de jugador, cada detección reúne dos muestras. El aviso y el forward indican la categoría
 del objetivo en la primera (`FirstTarget`) y en la segunda (`Target`), junto
 con el arma activa en la segunda (`ActiveWeapon`). Las muestras pueden
 corresponder a objetivos distintos. Aimlock observa la mira sin requerir un
@@ -281,11 +285,11 @@ disparo, por lo que el headshot no aplica.
 
 El resumen de Aimlock agrupa por categoría las comprobaciones de objetivos
 (`Evaluated`) y las muestras positivas que pasaron el filtro de proximidad
-(`Flagged`). Un mismo objetivo puede evaluarse varias veces.
+(`Flagged`). Un mismo objetivo con slot de jugador puede evaluarse varias veces. En la categoría `common`, ambos resúmenes cuentan disparos letales alineados evaluados y cambios registrados por el detector.
 
 Ambos detectores incluyen el mapa y coordenadas mundiales X, Y, Z redondeadas
 a la unidad. `PlayerPos` corresponde a los ojos del jugador y `TargetPos`
-al punto del objetivo usado por el detector. En un común, Guard usa los ojos
+al punto del objetivo usado por el detector. Para la observación de un común, Guard usa los ojos
 o, si no están disponibles, un punto al 75 % de la altura de sus límites.
 Aimbot captura estas posiciones al procesar la muerte. Aimlock las captura en
 cada muestra y conserva además `FirstPlayerPos` y `FirstTargetPos` para la

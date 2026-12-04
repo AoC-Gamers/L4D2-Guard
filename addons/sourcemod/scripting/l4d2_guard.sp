@@ -39,6 +39,7 @@
 #include "l4d2_guard/globals.sp" /* Must be at top, contains defines. */
 #include "l4d2_guard/logging.sp"
 
+#include "l4d2_guard/common_aim.sp"
 #include "l4d2_guard/aimbot.sp"
 #include "l4d2_guard/aimlock.sp"
 #include "l4d2_guard/angles.sp"
@@ -316,6 +317,8 @@ public Action timer_aim_tracking_map_carry_cleanup(Handle timer)
 
 public void OnMapEnd()
 {
+	for (int client = 1; client <= MaxClients; client++)
+		common_aim_reset(client);
 	bhop_finish_all_streaks("map_end");
 	aim_finish_map_stats();
 }

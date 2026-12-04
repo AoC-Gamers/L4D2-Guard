@@ -50,7 +50,7 @@ void l4d2_guard_config_setup()
 		"Select the Bhop preset. 0 = off, 3 = custom (sm_guard bhop), 4 = low, 5 = medium, 6 = high. Use -3 through -6 for log-only mode. Values 1 and 2 are reserved.",
 		FCVAR_PROTECTED, true, -6.0, true, 6.0);
 	g_cvCommonInfectedFlags = CreateConVar("l4d2_guard_common_infected_flags", "3",
-		"Include common infected as targets. 0 = neither detector, 1 = Aimbot, 2 = Aimlock, 3 = both.",
+		"Log-only target switches on common infected. 0 = off, 1 = Aimbot, 2 = Aimlock, 3 = both.",
 		FCVAR_PROTECTED, true, 0.0, true, 3.0);
 	g_cvAimbot = CreateConVar("l4d2_guard_aimbot", "5",
 		"Aimbot detection threshold. 0 = off, 1 = log only, 2 or higher = request a ban at the configured count (minimum 5 detections).",

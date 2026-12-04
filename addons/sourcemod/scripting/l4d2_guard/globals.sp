@@ -55,7 +55,7 @@
 #define PLUGIN_NAME      "L4D2 Guard"
 #define PLUGIN_AUTHOR    "J_Tanzanite, lechuga"
 #define PLUGIN_DESC      "Anti-cheat detection and prevention for Left 4 Dead 2."
-#define PLUGIN_VERSION   "1.8.3"
+#define PLUGIN_VERSION   "1.8.4"
 #define PLUGIN_URL       "https://github.com/AoC-Gamers/L4D2-Guard"
 
 /* ConVars. */

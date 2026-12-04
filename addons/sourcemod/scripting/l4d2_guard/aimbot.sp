@@ -28,6 +28,7 @@ static int aim_claim_shot(int client, int tick, L4D2WeaponId weapon)
 
 void l4d2_guard_aimbot_reset_client(int client)
 {
+	common_aim_reset(client);
 	aimbot_detection[client] = 0;
 	aimbot_autoshoot[client] = 0;
 	aimbot_command_tick[client] = -1;
@@ -61,7 +62,7 @@ public Action event_player_death(Event event, const char[] name, bool dontBroadc
 	
 	bool common = victimid <= 0;
 	if (common) {
-		if (!(g_cvCommonInfectedFlags.IntValue & Common_Aimbot) || !g_cvAimbot.IntValue
+		if (!common_aim_enabled()
 			|| !is_player_valid(attacker) || L4D_GetClientTeam(attacker) != L4DTeam_Survivor)
 			return Plugin_Continue;
 		client = event.GetInt("entityid");
@@ -87,14 +88,14 @@ void event_death_shared(int userid, int client, int victim, bool common, Event e
 		/* || !is_player_valid(victim) Already checked. */
 		|| IsFakeClient(client)
 		|| !IsPlayerAlive(client)
-		|| playerinfo_banned_flags[client][CHEAT_AIMBOT]
+		|| (!common && playerinfo_banned_flags[client][CHEAT_AIMBOT])
 		|| GetClientTime(client) < 10.1)
 		return;
 
 	if (!common && g_cvAimlockLight.BoolValue)
 		l4d2_guard_aimlock_light_test(client);
 
-	if (!g_cvAimbot.IntValue)
+	if (!common && !g_cvAimbot.IntValue)
 		return;
 
 	if (!(event.GetInt("type") & (DMG_BULLET | DMG_BUCKSHOT)))
@@ -111,10 +112,12 @@ void event_death_shared(int userid, int client, int victim, bool common, Event e
 		return;
 
 	GetClientEyePosition(client, killpos);
-	if (common)
-		get_common_aim_point(victim, deathpos);
-	else
-		GetClientEyePosition(victim, deathpos);
+	if (common) {
+		common_aim_observe_kill(client, victim, shot, killpos, weaponName);
+		return;
+	}
+	common_aim_reset(client);
+	GetClientEyePosition(victim, deathpos);
 
 	/* Killer and victim are too close to each other, skip some detections. */
 	if (GetVectorDistance(killpos, deathpos) < 350.0)
@@ -122,13 +125,11 @@ void event_death_shared(int userid, int client, int victim, bool common, Event e
 
 	CreateDataTimer(0.5, timer_check_aimbot, pack, TIMER_FLAG_NO_MAPCHANGE);
 	pack.WriteCell(userid);
-	L4D2GuardTarget target = GuardTarget_Common;
-	if (!common) {
-		switch (L4D_GetClientTeam(victim)) {
-			case L4DTeam_Infected: target = GuardTarget_Special;
-			case L4DTeam_Survivor: target = GuardTarget_Survivor;
-			default: target = GuardTarget_Other;
-		}
+	L4D2GuardTarget target;
+	switch (L4D_GetClientTeam(victim)) {
+		case L4DTeam_Infected: target = GuardTarget_Special;
+		case L4DTeam_Survivor: target = GuardTarget_Survivor;
+		default: target = GuardTarget_Other;
 	}
 	pack.WriteCell(target);
 	pack.WriteCell(skip_snap);
@@ -163,7 +164,7 @@ public Action timer_check_aimbot(Handle timer, DataPack pack)
 	pack.Reset();
 	client = GetClientOfUserId(pack.ReadCell());
 	L4D2GuardTarget target = view_as<L4D2GuardTarget>(pack.ReadCell());
-	if (!g_cvEnabled.BoolValue || !g_cvAimbot.IntValue || (target == GuardTarget_Common && !(g_cvCommonInfectedFlags.IntValue & Common_Aimbot)))
+	if (!g_cvEnabled.BoolValue || !g_cvAimbot.IntValue)
 		return Plugin_Continue;
 	skip_snap = pack.ReadCell();
 	shotindex = pack.ReadCell();
