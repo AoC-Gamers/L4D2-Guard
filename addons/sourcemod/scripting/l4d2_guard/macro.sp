@@ -18,9 +18,10 @@ static void l4d2_guard_macro_reset_client_history(int client, int type)
 		macro_history[client][type][i] = false;
 }
 
-void l4d2_guard_macro_check(int client, const int buttons, int last_buttons)
+AutoJumpResult l4d2_guard_macro_check(int client, const int buttons, int last_buttons)
 {
 	static int index[MAXPLAYERS + 1];
+	AutoJumpResult autoJump = AutoJump_Unchecked;
 
 	if (++index[client] >= tick_rate)
 		index[client] = 0;
@@ -29,6 +30,9 @@ void l4d2_guard_macro_check(int client, const int buttons, int last_buttons)
 		/* Skip macros we aren't checking for. */
 		if (!process_macro_type(i))
 			continue;
+
+		if (i == MACRO_AUTOJUMP)
+			autoJump = AutoJump_Checked;
 
 		int input = get_macro_input(i);
 
@@ -47,9 +51,13 @@ void l4d2_guard_macro_check(int client, const int buttons, int last_buttons)
 				acc++;
 		}
 
-		if (acc >= macro_max)
-			l4d2_guard_detected_macro(client, i);
+		if (acc >= macro_max) {
+			if (i == MACRO_AUTOJUMP)
+				autoJump = AutoJump_Detected;
+			l4d2_guard_detected_macro(client, i, acc);
+		}
 	}
+	return autoJump;
 }
 
 static bool process_macro_type(int macro_type)
@@ -75,7 +83,7 @@ static int get_macro_input(int macro_type)
 	}
 }
 
-static void l4d2_guard_detected_macro(int client, int type)
+static void l4d2_guard_detected_macro(int client, int type, int presses)
 {
 	char string[20];
 	char macro_name[sizeof(string)];
@@ -101,13 +109,13 @@ static void l4d2_guard_detected_macro(int client, int type)
 
 	int serverTick = GetGameTickCount();
 	char sDetails[512];
-	Format(sDetails, sizeof(sDetails), "Macro %s (Detection: %d | Max presses: %d | ServerTick: %d)",
-		string, macro_detected[client][type], macro_max, serverTick);
+	Format(sDetails, sizeof(sDetails), "Macro %s (Detection: %d | Presses: %d in %d commands | Threshold: %d | ServerTick: %d)",
+		string, macro_detected[client][type] + 1, presses, tick_rate, macro_max, serverTick);
 
 
 	macro_detected[client][type]++;
-	LogDebug(Debug_Macro, "macro", "event=suspicion client=%d input=%s count=%d max_presses=%d server_tick=%d",
-		client, macro_name, macro_detected[client][type], macro_max, serverTick);
+	LogDebug(Debug_Macro, "macro", "event=suspicion client=%d input=%s count=%d presses=%d window_commands=%d max_presses=%d server_tick=%d",
+		client, macro_name, macro_detected[client][type], presses, tick_rate, macro_max, serverTick);
 
 	/* Require a second detection before warning or enforcing. */
 	if (macro_detected[client][type] < 2)
@@ -116,8 +124,13 @@ static void l4d2_guard_detected_macro(int client, int type)
 	/* Log (2 == detect, but no logging). */
 	if (g_cvLog.BoolValue && g_cvMacro.IntValue < 2) {
 		KeyValues record = l4d2_guard_log_setup_client(client, "macro");
-		if (record != null)
+		if (record != null) {
 			record.SetNum("server_tick", serverTick);
+			record.SetString("input", macro_name);
+			record.SetNum("presses", presses);
+			record.SetNum("window_commands", tick_rate);
+			record.SetNum("threshold", macro_max);
+		}
 		Format(line_buffer, sizeof(line_buffer),
 			"%s was detected of using %s.",
 			line_buffer, sDetails);

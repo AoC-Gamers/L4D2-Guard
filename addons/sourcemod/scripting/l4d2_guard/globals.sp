@@ -55,7 +55,7 @@
 #define PLUGIN_NAME      "L4D2 Guard"
 #define PLUGIN_AUTHOR    "J_Tanzanite, lechuga"
 #define PLUGIN_DESC      "Anti-cheat detection and prevention for Left 4 Dead 2."
-#define PLUGIN_VERSION   "1.8.2"
+#define PLUGIN_VERSION   "1.8.3"
 #define PLUGIN_URL       "https://github.com/AoC-Gamers/L4D2-Guard"
 
 /* ConVars. */
@@ -106,6 +106,12 @@ int ban_length_overwrite[CHEAT_MAX];
 
 /* Misc. */
 int tick_rate;
+enum AutoJumpResult {
+	AutoJump_Unchecked,
+	AutoJump_Checked,
+	AutoJump_Detected
+};
+
 int macro_max;
 int bhop_settings[BHOP_MAX];
 int bhop_settings_min[BHOP_MAX];
@@ -162,7 +168,8 @@ enum BanProvider
 	Ban_Access,
 	Ban_MaterialAdmin,
 	Ban_SourceBansPP,
-	Ban_SourceBans
+	Ban_SourceBans,
+	Ban_BaseBans
 }
 
 /* Logging.

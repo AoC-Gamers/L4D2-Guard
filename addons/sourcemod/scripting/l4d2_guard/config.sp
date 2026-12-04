@@ -1,7 +1,7 @@
 void l4d2_guard_config_setup()
 {
 	g_cvStartupPrint = CreateConVar("l4d2_guard_startup_print", "0",
-		"Print the startup banner and ban provider status after configuration loads. 0 = silent, 1 = print.",
+		"Print the startup banner, ban provider status and Bhop settings after configuration loads. 0 = silent, 1 = print.",
 		FCVAR_PROTECTED, true, 0.0, true, 1.0);
 
 	g_cvEnabled = CreateConVar("l4d2_guard_enable", "1",
@@ -85,7 +85,7 @@ void l4d2_guard_config_setup()
 	g_cvMacroMode = CreateConVar("l4d2_guard_macro_mode", "0",
 		"Choose which inputs the macro detector checks. 0 or 3 = both, 1 = jump, 2 = attack.",
 		FCVAR_PROTECTED, true, 0.0, true, 3.0);
-	g_cvFilterName = CreateConVar("l4d2_guard_filter_name", "2",
+	g_cvFilterName = CreateConVar("l4d2_guard_filter_name", "1",
 		"Handle invalid player names. -1 = log only, 0 = off, 1 = kick, 2 = request a ban for newlines and kick for other invalid characters.",
 		FCVAR_PROTECTED, true, -1.0, true, 2.0);
 	g_cvFilterChat = CreateConVar("l4d2_guard_filter_chat", "1",
@@ -98,6 +98,7 @@ void l4d2_guard_config_setup()
 	g_cvLogDate.AddChangeHook(OnLogDateChanged);
 	g_cvBan.AddChangeHook(OnBanChanged);
 	g_cvBhop.AddChangeHook(OnBhopChanged);
+	g_cvEnabled.AddChangeHook(OnGuardEnableChanged);
 	g_cvBacktrackTolerance.AddChangeHook(OnBacktrackToleranceChanged);
 	g_cvMacro.AddChangeHook(OnMacroChanged);
 	g_cvSvCheats = FindConVar("sv_cheats");
@@ -116,18 +117,17 @@ void l4d2_guard_config_setup()
 
 public void OnConfigsExecuted()
 {
-	static bool run_status_ban = true;
+	static bool firstLoad = true;
 
-	// Config has now run, so a persisted 0 also silences the first load.
-	if (run_status_ban && g_cvStartupPrint.BoolValue) {
-		PrintToServer("[L4D2 Guard %s] Successfully loaded!", PLUGIN_VERSION);
-		l4d2_guard_print_status();
-	}
-
-	/* We need to call this here, in case of a plugin reload. */
 	l4d2_guard_bhop_set_preset();
 
-	run_status_ban = false;
+	// Config has now run, so a persisted 0 also silences the first load.
+	if (firstLoad && g_cvStartupPrint.BoolValue) {
+		PrintToServer("[L4D2 Guard %s] Successfully loaded!", PLUGIN_VERSION);
+		l4d2_guard_print_status();
+		print_current_bhop_settings();
+	}
+	firstLoad = false;
 
 	if (g_cvLog.BoolValue)
 		l4d2_guard_log_first_time_setup();
@@ -300,6 +300,7 @@ static void l4d2_guard_print_status()
 	PrintToServer("Material Admin: %s", g_Runtime.hasMaterialAdmin ? "Loaded" : "Absent");
 	PrintToServer("SourceBans++: %s", g_Runtime.hasSourceBansPP ? "Loaded" : "Absent");
 	PrintToServer("SourceBans: %s", g_Runtime.hasSourceBans ? "Loaded" : "Absent");
+	PrintToServer("BaseBans: %s", bBaseBansRunning() ? "Running" : "Inactive");
 
 	PrintToServer("SourceIRC:");
 	PrintToServer("\tLoaded: %s", g_Runtime.hasSourceIRC ? "Yes" : "No");
@@ -318,6 +319,7 @@ static void l4d2_guard_print_status()
 		case Ban_MaterialAdmin: PrintToServer("Ban provider is Material Admin.");
 		case Ban_SourceBansPP: PrintToServer("Ban provider is SourceBans++.");
 		case Ban_SourceBans: PrintToServer("Ban provider is SourceBans.");
+		case Ban_BaseBans: PrintToServer("Ban provider is BaseBans.");
 	}
 }
 
@@ -433,8 +435,16 @@ public void OnBanChanged(ConVar convar, const char[] oldValue, const char[] newV
 		PrintToServer("[L4D2 Guard %s] WARNING: 'l4d2_guard_ban' has been set to 0, banning of cheaters has been disabled.", PLUGIN_VERSION);
 }
 
+public void OnGuardEnableChanged(ConVar convar, const char[] oldValue, const char[] newValue)
+{
+	if (!convar.BoolValue)
+		bhop_finish_all_streaks("guard_disabled");
+}
+
 public void OnBhopChanged(ConVar convar, const char[] oldValue, const char[] newValue)
 {
+	if (!convar.IntValue)
+		bhop_finish_all_streaks("bhop_disabled");
 	l4d2_guard_bhop_set_preset();
 }
 
@@ -509,8 +519,6 @@ static void l4d2_guard_bhop_set_preset()
 		bhop_settings[BHOP_INDEX_TOTAL] = bclamp(1, BHOP_INDEX_TOTAL);
 	}
 	}
-
-	print_current_bhop_settings();
 }
 
 static void l4d2_guard_setup_date_format(const char []format)

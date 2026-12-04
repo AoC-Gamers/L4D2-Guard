@@ -197,6 +197,7 @@ public void OnClientPutInServer(int client)
 
 public void OnClientDisconnect(int client)
 {
+	bhop_finish_streak(client, "disconnect");
 	if (aim_map_transition_pending) {
 		l4d2_guard_aim_suspicion_clear_legacy_user(GetClientUserId(client));
 		l4d2_guard_aimbot_reset_client(client);
@@ -315,11 +316,13 @@ public Action timer_aim_tracking_map_carry_cleanup(Handle timer)
 
 public void OnMapEnd()
 {
+	bhop_finish_all_streaks("map_end");
 	aim_finish_map_stats();
 }
 
 public void OnPluginEnd()
 {
+	bhop_finish_all_streaks("plugin_end");
 	aim_finish_map_stats();
 	for (int i = aim_suspicion_records.Length - 1; i >= 0; i--)
 		l4d2_guard_aim_suspicion_remove_record(i, Tracking_PluginUnload);
@@ -361,10 +364,10 @@ public Action OnPlayerRunCmd(int client, int& buttons, int& impulse, float vel[3
 				float angles[3], int& weapon, int& subtype, int& cmdnum,
 				int& tickcount, int& seed, int mouse[2])
 {
-	static int lbuttons[MAXPLAYERS + 1];
-
 	if (!is_player_valid(client) || IsFakeClient(client))
 		return Plugin_Continue;
+
+	int lastButtons = playerinfo_buttons[client][playerinfo_index[client]];
 
 	/* Increment the index. */
 	if (++playerinfo_index[client] >= CMD_LENGTH)
@@ -380,13 +383,14 @@ public Action OnPlayerRunCmd(int client, int& buttons, int& impulse, float vel[3
 	aimbot_begin_command(client, GetGameTickCount());
 
 	if (g_cvEnabled.BoolValue) {
+		AutoJumpResult autoJump = AutoJump_Unchecked;
 		/* Detect Macros. */
 		if (macro_max && g_cvMacro.IntValue)
-			l4d2_guard_macro_check(client, buttons, lbuttons[client]);
+			autoJump = l4d2_guard_macro_check(client, buttons, lastButtons);
 
 		/* Detect bhop. */
 		if (g_cvBhop.IntValue)
-			l4d2_guard_bhop_check(client, buttons, lbuttons[client]);
+			l4d2_guard_bhop_check(client, buttons, lastButtons, autoJump);
 
 		/* Patch Angle-Cheats. */
 		if (g_cvAnglesPatch.BoolValue)
@@ -396,8 +400,6 @@ public Action OnPlayerRunCmd(int client, int& buttons, int& impulse, float vel[3
 		if (g_cvBacktrackPatch.BoolValue)
 			tickcount = l4d2_guard_backtrack_patch(client, tickcount);
 	}
-
-	lbuttons[client] = buttons;
 
 	return Plugin_Continue;
 }

@@ -413,10 +413,31 @@ That is all, have a wonderful day~\n\n\n", PLUGIN_VERSION);
 	}
 }
 
+// Stock BaseBans has no library forward. Check its current status at selection time.
+bool bBaseBansRunning()
+{
+	Handle plugins = GetPluginIterator();
+	char path[PLATFORM_MAX_PATH];
+	bool found = false;
+	while (MorePlugins(plugins)) {
+		Handle plugin = ReadPlugin(plugins);
+		GetPluginFilename(plugin, path, sizeof(path));
+		ReplaceString(path, sizeof(path), "\\", "/");
+		int basename = FindCharInString(path, '/', true) + 1;
+		if (StrEqual(path[basename], "basebans.smx", false) && GetPluginStatus(plugin) == Plugin_Running) {
+			found = true;
+			break;
+		}
+	}
+	delete plugins;
+	return found;
+}
+
 BanProvider eSelectBanProvider()
 {
+	bool baseBans = bBaseBansRunning();
 	int count = view_as<int>(g_Runtime.hasBanSystemAccess) + view_as<int>(g_Runtime.hasMaterialAdmin)
-		+ view_as<int>(g_Runtime.hasSourceBansPP) + view_as<int>(g_Runtime.hasSourceBans);
+		+ view_as<int>(g_Runtime.hasSourceBansPP) + view_as<int>(g_Runtime.hasSourceBans) + view_as<int>(baseBans);
 	if (count > 1)
 		return Ban_Conflict;
 	if (g_Runtime.hasBanSystemAccess)
@@ -425,7 +446,34 @@ BanProvider eSelectBanProvider()
 		return Ban_MaterialAdmin;
 	if (g_Runtime.hasSourceBansPP)
 		return Ban_SourceBansPP;
-	return g_Runtime.hasSourceBans ? Ban_SourceBans : Ban_None;
+	if (g_Runtime.hasSourceBans)
+		return Ban_SourceBans;
+	return baseBans ? Ban_BaseBans : Ban_None;
+}
+
+static BanProvider eCheckBanProvider(int client, int cheat, const char[] reason)
+{
+	BanProvider provider = eSelectBanProvider();
+	if (provider == Ban_None || provider == Ban_Conflict || provider == Ban_AccessUnavailable)
+		playerinfo_banned_flags[client][cheat] = false; // A later detection can use a restored provider.
+	switch (provider) {
+		case Ban_None: {
+			char name[MAX_NAME_LENGTH];
+			GetClientName(client, name, sizeof(name));
+			ReplaceString(name, sizeof(name), "\r", " ");
+			ReplaceString(name, sizeof(name), "\n", " ");
+			PrintToServer("[L4D2 Guard] Ban skipped: no supported ban provider is loaded. Player=%s | UserID=%d | AccountID=%u | Minutes=%d | Reason=%s",
+				name, GetClientUserId(client), GetSteamAccountID(client), get_ban_length(cheat), reason);
+			LogDebug(Debug_Bans, "bans", "event=ban_skipped client=%d check=%d cause=no_provider", client, cheat);
+		}
+		case Ban_Conflict: {
+			LogDebug(Debug_Bans, "bans", "event=ban_skipped client=%d check=%d cause=provider_conflict", client, cheat);
+		}
+		case Ban_AccessUnavailable: {
+			LogDebug(Debug_Bans, "bans", "event=ban_skipped client=%d check=%d provider=bansystem cause=unavailable", client, cheat);
+		}
+	}
+	return provider;
 }
 
 bool l4d2_guard_ban_client(int client, int cheat)
@@ -454,24 +502,6 @@ bool l4d2_guard_ban_client(int client, int cheat)
 		return false;
 	}
 
-	BanProvider provider = eSelectBanProvider();
-	if (provider == Ban_None || provider == Ban_Conflict || provider == Ban_AccessUnavailable)
-		playerinfo_banned_flags[client][cheat] = false; // A later detection can use a restored provider.
-	switch (provider) {
-		case Ban_None: {
-			LogDebug(Debug_Bans, "bans", "event=ban_skipped client=%d check=%d cause=no_provider", client, cheat);
-			return false;
-		}
-		case Ban_Conflict: {
-			LogDebug(Debug_Bans, "bans", "event=ban_skipped client=%d check=%d cause=provider_conflict", client, cheat);
-			return false;
-		}
-		case Ban_AccessUnavailable: {
-			LogDebug(Debug_Bans, "bans", "event=ban_skipped client=%d check=%d provider=bansystem cause=unavailable", client, cheat);
-			return false;
-		}
-	}
-
 	switch (cheat) {
 	case CHEAT_CHATCLEAR: { Format(reason, sizeof(reason),
 		"[L4D2 Guard %s] %T", PLUGIN_VERSION, "ban_chat_clear", client); }
@@ -490,6 +520,10 @@ bool l4d2_guard_ban_client(int client, int cheat)
 	default: return false;
 	}
 
+	BanProvider provider = eCheckBanProvider(client, cheat, reason);
+	if (provider == Ban_None || provider == Ban_Conflict || provider == Ban_AccessUnavailable)
+		return false;
+
 	int userid = GetClientUserId(client);
 	bool aimDetection = cheat == CHEAT_AIMBOT || cheat == CHEAT_AIMLOCK;
 	int accountId = 0;
@@ -500,7 +534,7 @@ bool l4d2_guard_ban_client(int client, int cheat)
 
 	// BanSystem reads its own active incident before the tracking closes.
 	bool requested = false;
-	if (provider == Ban_Access && GetClientOfUserId(userid) == client && eSelectBanProvider() == provider)
+	if (provider == Ban_Access && GetClientOfUserId(userid) == client && eCheckBanProvider(client, cheat, reason) == provider)
 		requested = L4D2Guard_RequestBanWithAccess(client, cheat, reason);
 
 	if (aimDetection) {
@@ -512,9 +546,17 @@ bool l4d2_guard_ban_client(int client, int cheat)
 		return requested;
 
 	// Observers of the forwards may have changed the client or provider.
-	if (GetClientOfUserId(userid) != client || eSelectBanProvider() != provider)
+	if (GetClientOfUserId(userid) != client || eCheckBanProvider(client, cheat, reason) != provider)
 		return false;
 	switch (provider) {
+		case Ban_BaseBans: {
+			requested = BanClient(client, get_ban_length(cheat), BANFLAG_AUTHID, reason, reason, "l4d2_guard", 0);
+			LogDebug(Debug_Bans, "bans", "event=ban_request_result provider=basebans userid=%d check=%d accepted=%d",
+				userid, cheat, requested);
+			if (!requested && GetClientOfUserId(userid) == client)
+				playerinfo_banned_flags[client][cheat] = false;
+			return requested;
+		}
 		case Ban_MaterialAdmin: {
 			LogDebug(Debug_Bans, "bans", "event=ban_requested provider=materialadmin client=%d check=%d", client, cheat);
 			if (!MABanPlayer(0, client, MA_BAN_STEAM, get_ban_length(cheat), reason))

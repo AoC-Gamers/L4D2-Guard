@@ -131,10 +131,16 @@ El plugin solo carga en Left 4 Dead 2. El instalador reemplaza los binarios de L
 
 Guard selecciona automáticamente el proveedor de sanciones cuando está
 cargado exactamente uno de estos plugins: BanSystem Access, Material Admin,
-SourceBans++ o SourceBans clásico. Con cero o varios proveedores, las
+SourceBans++, SourceBans clásico o BaseBans. Con cero o varios proveedores, las
 detecciones siguen funcionando y Guard suspende las sanciones automáticas
 del anticheat. BanSystem Access requiere el native de sanciones de Guard.
-`sm_guard status` muestra las bibliotecas detectadas y el motivo del bloqueo.
+`sm_guard status` muestra los proveedores detectados y el motivo del bloqueo.
+Si una solicitud de ban se omite por falta de proveedor, Guard imprime en la consola del servidor el jugador, su UserID y AccountID, la duración en minutos (0 indica permanente) y el motivo. El aviso funciona con el debug desactivado.
+Guard reconoce el plugin estándar `basebans.smx` en ejecución, incluso en un
+subdirectorio de plugins. Con BaseBans seleccionado, usa `BanClient` de
+SourceMod por SteamID, con la duración y el motivo del detector. SourceMod
+gestiona la expulsión. Una solicitud rechazada queda en la auditoría como
+solo registro y una detección posterior puede reintentarla.
 
 La máscara `l4d2_guard_common_infected_flags` selecciona los detectores que evalúan comunes para supervivientes. Los valores son `0` desactivado, `1` Aimbot, `2` Aimlock y `3` ambos (predeterminado). Aimbot analiza bajas por disparo y Aimlock muestrea el común en la mira.
 
@@ -183,8 +189,8 @@ Por eso sus castigos suelen ser más acotados que los de un cheat tradicional. T
 
 ## Mensajes de inicio
 
-`l4d2_guard_startup_print` controla el banner de carga y el informe automático de
-proveedores/bans: `0` los silencia (predeterminado), `1` imprime. Se evalúa después
+`l4d2_guard_startup_print` controla el banner de carga, el estado de los proveedores
+de bans y la tabla de Bhop. El valor predeterminado `0` silencia esa salida y `1` la muestra. Se evalúa después
 de cargar la configuración y una sola vez por instancia del plugin. Guardar
 `l4d2_guard_startup_print 0` en el `l4d2_guard.cfg` activo. Se usa
 `cfg/l4d2_guard.cfg` si existe y `cfg/sourcemod/l4d2_guard.cfg` en los demás casos.
@@ -294,3 +300,32 @@ evaluación ocurre después de la baja. En Aimlock corresponde a la segunda mues
 En Auto-Jump y Auto-Shoot, el informe incluye el tick del servidor en que Guard
 detectó el patrón de pulsaciones. El texto usa `ServerTick`, y KeyValues y la
 traza de depuración de macros usan `server_tick`.
+
+### Rachas de Bhop y actividad de salto
+
+El log principal escribe un resumen por racha reportable. Al alcanzar el umbral,
+Guard emite un aviso inmediato (`bhop_threshold`) y al cerrar la racha escribe
+el resumen (`bhop`). Ambos llevan el mismo `streak_id`, único durante la carga
+del plugin. `reason` indica si terminó al aterrizar, por intervalo corto o
+porque cesó la observación (por ejemplo, desconexión). Los valores de un cierre
+interrumpido describen hasta el último comando observado.
+
+| Campo en KeyValues | Significado |
+| --- | --- |
+| `bhops` | Saltos encadenados que contó Bhop, excluido el salto inicial. |
+| `jump_commands` | Comandos con salto activo, con el mismo descuento inicial. |
+| `extra_commands` | Diferencia entre los dos contadores anteriores. |
+| `air_presses` | Transiciones de salto suelto a pulsado observadas en el aire. Mantenerlo pulsado suma comandos, pero solo la transición cuenta como pulsación. |
+| `macro_auto_jump` | `detected` cuando una ventana de Auto-Jump alcanzó el umbral durante la racha. `evaluated_no_alert` requiere cobertura de toda la racha. `not_evaluated` indica cobertura ausente o incompleta. |
+| `detections` | Contador de sospechas de Bhop en el momento del informe. |
+
+Por ejemplo, 13 saltos y 32 comandos dan 19 comandos extra. El campo
+`air_presses` permite ver cuántas pulsaciones nuevas se observaron en el aire.
+Estos campos describen las entradas recibidas por el servidor.
+
+En los informes Macro, `presses` cuenta las pulsaciones observadas,
+`window_commands` indica la capacidad de la ventana en comandos y `threshold`
+el umbral configurado. La ventana es móvil y se limpia al detectar el patrón.
+El estado de Auto-Jump se refiere a ventanas que alcanzaron el umbral durante
+la racha, aunque la ventana haya comenzado antes o el módulo aún no emita su
+propio aviso.

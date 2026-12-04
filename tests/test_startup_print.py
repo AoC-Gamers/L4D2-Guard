@@ -36,21 +36,23 @@ class StartupPrintTests(unittest.TestCase):
         self.assertNotIn('PrintToServer',function(entry,'OnAllPluginsLoaded'))
         self.assertRegex(config,r'CreateConVar\("l4d2_guard_startup_print", "0",[^;]+true, 0\.0, true, 1\.0\)')
         callback=function(config,'OnConfigsExecuted')
+        self.assertNotIn('print_current_bhop_settings', function(config, 'l4d2_guard_bhop_set_preset'))
         code=r'''
 #include <cassert>
 #include <cstdlib>
 struct Cvar {bool BoolValue=false;}g_cvStartupPrint, g_cvLog;
 void l4d2_guard_log_first_time_setup(){}
 constexpr const char* PLUGIN_VERSION="test";
-int banners=0,reports=0,presets=0;
+int banners=0,reports=0,presets=0,tables=0;
 void PrintToServer(const char*,const char*){banners++;}
 void l4d2_guard_print_status(){reports++;}
 void l4d2_guard_bhop_set_preset(){presets++;}
+void print_current_bhop_settings(){assert(presets==1);tables++;}
 '''+callback+r'''
 int main(int argc,char**){g_cvStartupPrint.BoolValue=argc>1;OnConfigsExecuted();
- assert(banners==(argc>1?1:0)&&reports==banners&&presets==1);
+ assert(banners==(argc>1?1:0)&&reports==banners&&tables==banners&&presets==1);
  g_cvStartupPrint.BoolValue=!g_cvStartupPrint.BoolValue;OnConfigsExecuted();
- assert(banners==(argc>1?1:0)&&reports==banners&&presets==2);
+ assert(banners==(argc>1?1:0)&&reports==banners&&tables==banners&&presets==2);
  l4d2_guard_print_status();assert(reports==banners+1);}
 '''
         run_harness(code, (), ("configured-print",))

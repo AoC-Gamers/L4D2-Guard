@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.8.3
 
 ### Detecciones y registros
 
+- Bhop emite un solo aviso de umbral por racha y registra un resumen al cerrarla. El aviso y el resumen comparten un ID. Ambos muestran los saltos encadenados, los comandos con salto activo, los comandos extra y las pulsaciones nuevas en el aire.
+- El resumen de Bhop indica si Macro Auto-Jump detectó el patrón, evaluó toda la racha sin alerta o tuvo cobertura incompleta. Los informes de Macro Auto-Jump y Auto-Shoot detallan las pulsaciones observadas, el tamaño de la ventana en comandos y el umbral.
 - Los avisos de Aimbot incluyen mapa, arma, tipo de víctima, headshot y posiciones del jugador y del objetivo al producirse la baja. Aimlock registra el objetivo y ambas posiciones de cada una de sus dos muestras, junto con el arma activa en la segunda.
 - Los informes de Aimbot, Aimlock y macros incluyen el tick del servidor al detectar la señal. Al finalizar el mapa o descargar Guard, el log resume por tipo de objetivo las bajas evaluadas y marcadas por Aimbot y las comprobaciones evaluadas y marcadas por Aimlock.
 - El log identifica al jugador con AccountID y SteamID64. `l4d2_guard_log_format` permite elegir texto plano (`0`, predeterminado) o Valve KeyValues (`1`), cada uno en su propio archivo.
@@ -16,6 +18,10 @@
 
 ### Configuración y compatibilidad
 
+- Guard reconoce `basebans.smx` en ejecución como proveedor de bans por SteamID. `sm_guard status` muestra su disponibilidad. Si hay varios proveedores activos, Guard informa el conflicto y suspende los bans automáticos.
+- Si falta el proveedor al tramitar un ban, la consola del servidor identifica al jugador por nombre, UserID y AccountID, e indica la duración solicitada y el motivo. El aviso funciona con el debug desactivado.
+- `l4d2_guard_filter_name` pasa de `2` a `1` por defecto. Los nombres inválidos, incluidos los que contienen saltos de línea, provocan una expulsión. Los CFG que fijan un valor explícito conservan su comportamiento.
+- La tabla de valores de Bhop respeta `l4d2_guard_startup_print`. Con `1` se imprime una vez por carga del plugin, después de aplicar el preset. Con `0` la consulta manual sigue disponible en modo personalizado.
 - `l4d2_guard.smx` reemplaza al binario anterior y registra la biblioteca `l4d2_guard`. El plugin carga exclusivamente en Left 4 Dead 2. Se retiraron los detectores inactivos en ese juego y la sanción por ángulos inválidos. El parche de ángulos sigue disponible.
 - Se retiró el control de ping alto, incluido el traslado a espectador y el ban temporal, junto con `l4d2_guard_max_ping` y `l4d2_guard_max_ping_spec`. Se retiró la detección de lerp cero o bajo. La expulsión por interpolación alta queda desactivada por defecto con `l4d2_guard_max_lerp "0"`.
 - Macros y Bhop toman el tickrate del parámetro de lanzamiento `-tickrate`. Si falta o su valor es cero o negativo, usan 30. A ese valor, el detector de macros queda inactivo.
