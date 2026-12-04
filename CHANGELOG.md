@@ -2,6 +2,7 @@
 
 ## 1.8.4
 
+- La ayuda de `l4d2_guard_common_infected_flags` aclara qué observaciones se guardan. Se mantienen los valores `0` (desactivado), `1` (Aimbot), `2` (Aimlock) y `3` (ambos, predeterminado).
 - Autoshoot excluye las bajas de infectados comunes. Estos disparos tampoco incrementan ni reinician la racha de Autoshoot frente a otros blancos.
 - Aimbot y Aimlock registran giros bruscos entre dos comunes distintos abatidos con disparos separados. Cada disparo aporta como máximo una baja, aunque alcance a varios infectados en fila. Aimlock exige además que la mira permanezca alineada con el segundo blanco antes del disparo.
 - El evento `common_aim_observation` reúne las señales de ambos detectores e identifica el mapa, el arma, los dos blancos, los ticks de disparo, el ángulo del giro, el intervalo entre disparos y el tiempo de alineación. Las observaciones de comunes sólo alimentan el log y el resumen del mapa. Quedan fuera del contador de sospechas, los avisos a administradores, el seguimiento y los bans automáticos.
