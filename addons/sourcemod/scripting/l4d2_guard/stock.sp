@@ -259,6 +259,7 @@ KeyValues new_guard_log_record(const char[] event)
 	record.SetString("event", event);
 	record.SetString("version", PLUGIN_VERSION);
 	record.SetNum("timestamp", GetTime());
+	record.SetNum("server_tick", GetGameTickCount());
 	return record;
 }
 
@@ -303,34 +304,41 @@ void l4d2_guard_log_extra(int client)
 
 	get_player_log_angles(client, 0, true, ang);
 
+	int team = view_as<int>(L4D_GetClientTeam(client));
+	float latencyIn = GetClientAvgLatency(client, NetFlow_Incoming);
+	float latencyOut = GetClientAvgLatency(client, NetFlow_Outgoing);
+	float lossIn = GetClientAvgLoss(client, NetFlow_Incoming);
+	float lossOut = GetClientAvgLoss(client, NetFlow_Outgoing);
+	float chokeIn = GetClientAvgChoke(client, NetFlow_Incoming);
+	float chokeOut = GetClientAvgChoke(client, NetFlow_Outgoing);
+	float connectionTime = GetClientTime(client);
+	float gameTime = GetGameTime();
+
 	FormatEx(line_buffer, sizeof(line_buffer),
 		"\tPos={%.0f,%.0f,%.0f}, Angles={%.5f,%.5f,%.5f}, Map=\"%s\", Team={%d}, Weapon=\"%s\", Latency={Inc:%f,Out:%f}, Loss={Inc:%f,Out:%f}, Choke={Inc:%f,Out:%f}, ConnectionTime={%f seconds}, GameTime={%f seconds}",
 		pos[0], pos[1], pos[2],
 		ang[0], ang[1], ang[2],
-		map, view_as<int>(L4D_GetClientTeam(client)), weapon,
-		GetClientAvgLatency(client, NetFlow_Incoming),
-		GetClientAvgLatency(client, NetFlow_Outgoing),
-		GetClientAvgLoss(client, NetFlow_Incoming),
-		GetClientAvgLoss(client, NetFlow_Outgoing),
-		GetClientAvgChoke(client, NetFlow_Incoming),
-		GetClientAvgChoke(client, NetFlow_Outgoing),
-		GetClientTime(client), GetGameTime());
+		map, team, weapon, latencyIn, latencyOut, lossIn, lossOut,
+		chokeIn, chokeOut, connectionTime, gameTime);
 
-	KeyValues record = l4d2_guard_log_setup_client_extra(client, map, weapon, pos, ang);
-	l4d2_guard_log(false, record);
-}
-
-KeyValues l4d2_guard_log_setup_client_extra(int client, const char[] map, const char[] weapon, const float pos[3], const float ang[3])
-{
 	KeyValues record = new_guard_log_record("extra");
 	if (record != null) {
+		record.SetNum("team", team);
+		record.SetFloat("latency_in", latencyIn);
+		record.SetFloat("latency_out", latencyOut);
+		record.SetFloat("loss_in", lossIn);
+		record.SetFloat("loss_out", lossOut);
+		record.SetFloat("choke_in", chokeIn);
+		record.SetFloat("choke_out", chokeOut);
+		record.SetFloat("connection_seconds", connectionTime);
+		record.SetFloat("game_seconds", gameTime);
 		record.SetNum("userid", GetClientUserId(client));
 		record.SetString("map", map);
 		record.SetString("weapon", weapon);
 		record.SetVector("position", pos);
 		record.SetVector("angles", ang);
 	}
-	return record;
+	l4d2_guard_log(false, record);
 }
 
 void guard_log_path(bool structured, char[] path, int length)
@@ -366,13 +374,18 @@ void l4d2_guard_log(bool cleanup, KeyValues record)
 		}
 	}
 
+	int demoTick = guard_recording_tick();
+
 	if (record != null) {
-		record.SetString("message", line_buffer);
+		if (demoTick >= 0)
+			record.SetNum("demo_tick", demoTick);
 		int length = record.ExportLength + 1;
 		char[] block = new char[length];
 		if (!record.ExportToString(block, length) || !file.WriteString(block, false))
 			LogError("Cannot write KeyValues record to %s", path);
 		delete record;
+	} else if (demoTick >= 0) {
+		WriteFileLine(file, "%s [DemoTick: %d]", line_buffer, demoTick);
 	} else {
 		WriteFileLine(file, "%s", line_buffer);
 	}

@@ -64,6 +64,7 @@ compilar L4D2 Guard. En ejecución cada proveedor sigue siendo opcional.
 | `sourcebanspp.inc` | [SourceBans++ 1.8.4](https://github.com/sbpp/sourcebans-pp/blob/e2a5818528204226f2d9dfd9a1d99badcf62cda5/game/addons/sourcemod/scripting/include/sourcebanspp.inc) |
 | `materialadmin.inc` | [SourceBans Material Admin](https://github.com/SB-MaterialAdmin/NewServer/blob/b8312f6819927d477461ded65b96ce404a3262ab/addons/sourcemod/scripting/include/materialadmin.inc) |
 | `sourceirc.inc` | [SourceIRC](https://github.com/Azelphur/SourceIRC/blob/f98ed0cb77eb5ca08278d8063651962adf2bb1b7/scripting/include/sourceirc.inc) |
+| `sourcetvmanager.inc` | [SourceTV Manager de AoC](https://github.com/AoC-Gamers/SourceTV-Manager/blob/f5a6698744c1521c749dbfdf3e80c90948ff0e9c/addons/sourcemod/scripting/include/sourcetvmanager.inc), lectura opcional del tick de grabación |
 | `bansystem_access.inc` | API de Access del checkout de BanSystem SourcePawn |
 
 El include de SourceBans++ omite su declaración duplicada de `SBBanPlayer`

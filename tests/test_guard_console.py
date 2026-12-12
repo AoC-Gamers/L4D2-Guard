@@ -22,6 +22,7 @@ class GuardConsoleTests(unittest.TestCase):
             function(entry, "l4d2_guard_set_library"),
             function(entry, "OnLibraryAdded"),
             function(entry, "OnLibraryRemoved"),
+            function((modules / "recording.sp").read_text(), "guard_recording_tick", "int"),
             function(stock, "bCanRequestBanWithAccess", "bool"),
             function(stock, "bBaseBansRunning", "bool")
                 .replace("delete plugins;", "CloseHandle(plugins);")
@@ -72,9 +73,13 @@ struct IntConVar { int IntValue = 0; } g_cvBhop;
 int ban_length_overwrite[8], bhop_settings[5], bhop_settings_min[5];
 int tick_rate = 100;
 struct {
-    bool hasSourceBans, hasSourceBansPP, hasMaterialAdmin, hasSourceIRC, hasBanSystemAccess;
+    bool hasSourceBans, hasSourceBansPP, hasMaterialAdmin, hasSourceIRC, hasBanSystemAccess, hasSourceTVManager;
 } g_Runtime;
 std::set<std::string> libraries = {"materialadmin", "sourcebans++", "sourcebans", "bansystem_access"};
+bool recording = false;
+int recorderTick = 0;
+bool SourceTV_IsRecording() { assert(g_Runtime.hasSourceTVManager); return recording; }
+int SourceTV_GetRecordingTick() { assert(recording); return recorderTick; }
 bool accessNative = true;
 int ircMessages = 0;
 std::vector<const char*> commandArgs;
@@ -207,6 +212,18 @@ int main() {
     OnAllPluginsLoaded();
     assert(g_Runtime.hasMaterialAdmin && g_Runtime.hasSourceBansPP && g_Runtime.hasSourceBans);
     assert(g_Runtime.hasBanSystemAccess && !g_Runtime.hasSourceIRC);
+    assert(guard_recording_tick() == -1);
+    OnLibraryAdded("sourcetvmanager");
+    assert(guard_recording_tick() == -1);
+    recording = true;
+    assert(guard_recording_tick() == 0);
+    recorderTick = 29484;
+    assert(guard_recording_tick() == 29484);
+    OnLibraryRemoved("sourcetvmanager");
+    assert(guard_recording_tick() == -1);
+    libraries.insert("sourcetvmanager");
+    OnAllPluginsLoaded();
+    assert(guard_recording_tick() == 29484);
     run({});
     assert(printed("sm_guard status") && printed("sm_guard banlen")
         && printed("sm_guard bhop") && printed("sm_guard datefmt"));

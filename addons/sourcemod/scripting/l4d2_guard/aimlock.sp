@@ -217,6 +217,7 @@ static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, cons
 		KeyValues record = l4d2_guard_log_setup_client(client, "aimlock");
 		if (record != null) {
 			record.SetNum("server_tick", serverTick);
+			record.SetNum("detections", detections);
 			record.SetString("first_target", aim_target_names[firstTarget[client]]);
 			record.SetString("target", aim_target_names[target]);
 			record.SetVector("first_player_pos", firstPlayerPos[client]);

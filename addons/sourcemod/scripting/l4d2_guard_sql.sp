@@ -29,7 +29,7 @@ public Plugin myinfo =
 	name = "L4D2 Guard SQL",
 	author = "J_Tanzanite, lechuga",
 	description = "Stores Guard audit events in MySQL, PostgreSQL or SQLite",
-	version = "1.0.0"
+	version = "1.1.0"
 };
 
 ConVar g_cvDatabase;
@@ -37,6 +37,33 @@ Database guard_db;
 char selectedConfig[64];
 int connectionGeneration;
 bool connecting;
+int schemaAttempts;
+
+enum struct PluginRuntimeState
+{
+	bool hasSourceTVManager;
+}
+
+PluginRuntimeState g_Runtime;
+
+#include "l4d2_guard/recording.sp"
+
+public void OnAllPluginsLoaded()
+{
+	g_Runtime.hasSourceTVManager = LibraryExists("sourcetvmanager");
+}
+
+public void OnLibraryAdded(const char[] name)
+{
+	if (StrEqual(name, "sourcetvmanager"))
+		g_Runtime.hasSourceTVManager = true;
+}
+
+public void OnLibraryRemoved(const char[] name)
+{
+	if (StrEqual(name, "sourcetvmanager"))
+		g_Runtime.hasSourceTVManager = false;
+}
 
 public void OnPluginStart()
 {
@@ -64,6 +91,7 @@ public void OnConfigsExecuted()
 		return;
 	}
 
+	schemaAttempts = 0;
 	connecting = true;
 	Database.Connect(OnDatabaseConnected, config, connectionGeneration);
 }
@@ -115,7 +143,7 @@ public void OnDatabaseConnected(Database db, const char[] error, any generation)
 		... "choke_out FLOAT NOT NULL, "
 		... "connection_ticktime FLOAT NOT NULL, "
 		... "game_ticktime FLOAT NOT NULL, "
-		... "guard_version varchar(20) NOT NULL)", generation);
+		... "guard_version varchar(20) NOT NULL, server_tick INTEGER, demo_tick INTEGER)", generation);
 	delete db;
 }
 
@@ -123,12 +151,55 @@ public void OnDatabaseInit(Database db, DBResultSet results, const char[] error,
 {
 	if (generation != connectionGeneration)
 		return;
-	connecting = false;
 	if (error[0]) {
+		connecting = false;
 		LogError("Cannot initialize '%s': %s", selectedConfig, error);
 		return;
 	}
-	guard_db = view_as<Database>(CloneHandle(db));
+	ReadTickColumns(db, generation);
+}
+
+static void ReadTickColumns(Database db, int generation)
+{
+	db.Query(OnTickColumnsRead, "SELECT * FROM guard_detections WHERE 1=0", generation);
+}
+
+public void OnTickColumnsRead(Database db, DBResultSet results, const char[] error, any generation)
+{
+	if (generation != connectionGeneration)
+		return;
+	if (results == null || error[0]) {
+		connecting = false;
+		LogError("Cannot inspect guard_detections in '%s': %s", selectedConfig, error);
+		return;
+	}
+
+	int field;
+	bool hasServerTick = results.FieldNameToNum("server_tick", field);
+	bool hasDemoTick = results.FieldNameToNum("demo_tick", field);
+	if (hasServerTick && hasDemoTick) {
+		guard_db = view_as<Database>(CloneHandle(db));
+		connecting = false;
+		return;
+	}
+	if (schemaAttempts >= 2) {
+		connecting = false;
+		LogError("Missing tick columns in '%s'. Grant ALTER or migrate guard_detections before reloading.", selectedConfig);
+		return;
+	}
+	schemaAttempts++;
+	if (!hasServerTick)
+		db.Query(OnTickColumnAdded, "ALTER TABLE guard_detections ADD COLUMN server_tick INTEGER", generation);
+	else
+		db.Query(OnTickColumnAdded, "ALTER TABLE guard_detections ADD COLUMN demo_tick INTEGER", generation);
+}
+
+public void OnTickColumnAdded(Database db, DBResultSet results, const char[] error, any generation)
+{
+	if (generation != connectionGeneration)
+		return;
+	// Another server sharing this database can finish the same ALTER first.
+	ReadTickColumns(db, generation);
 }
 
 public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, float data1, float data2,
@@ -149,6 +220,8 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 	GetCurrentMap(map, sizeof(map));
 	GetClientWeapon(client, weapon, sizeof(weapon));
 
+	int serverTick = GetGameTickCount();
+	int demoTick = guard_recording_tick();
 	char sql_buffer[3072];
 
 	guard_db.Format(sql_buffer, sizeof(sql_buffer), "INSERT INTO guard_detections("
@@ -177,7 +250,7 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 		... "choke_out, "
 		... "connection_ticktime, "
 		... "game_ticktime, "
-		... "guard_version) "
+		... "guard_version, server_tick, demo_tick) "
 		... "VALUES("
 		... "'%s', "
 		... "'%s', "
@@ -204,7 +277,7 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 		... "'%f', "
 		... "'%f', "
 		... "'%f', "
-		... "'%s')",
+		... "'%s', %d, NULLIF(%d, -1))",
 		name,
 		steamid,
 		ip,
@@ -230,7 +303,7 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 		GetClientAvgChoke(client, NetFlow_Outgoing),
 		GetClientTime(client),
 		GetGameTime(),
-		version);
+		version, serverTick, demoTick);
 	guard_db.Query(OnDetectionInserted, sql_buffer);
 }
 

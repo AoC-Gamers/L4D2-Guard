@@ -37,6 +37,7 @@
 #pragma newdecls required
 
 #include "l4d2_guard/globals.sp" /* Must be at top, contains defines. */
+#include "l4d2_guard/recording.sp"
 #include "l4d2_guard/logging.sp"
 
 #include "l4d2_guard/common_aim.sp"
@@ -134,6 +135,7 @@ public void OnAllPluginsLoaded()
 	g_Runtime.hasSourceBans = LibraryExists("sourcebans");
 	g_Runtime.hasMaterialAdmin = LibraryExists("materialadmin");
 	g_Runtime.hasSourceIRC = LibraryExists("sourceirc");
+	g_Runtime.hasSourceTVManager = LibraryExists("sourcetvmanager");
 	g_Runtime.hasBanSystemAccess = LibraryExists("bansystem_access");
 }
 
@@ -163,6 +165,8 @@ static void l4d2_guard_set_library(const char[] name, bool available)
 		g_Runtime.hasSourceBans = available;
 	else if (StrEqual(name, "materialadmin"))
 		g_Runtime.hasMaterialAdmin = available;
+	else if (StrEqual(name, "sourcetvmanager"))
+		g_Runtime.hasSourceTVManager = available;
 	else if (StrEqual(name, "sourceirc"))
 		g_Runtime.hasSourceIRC = available;
 	else if (StrEqual(name, "bansystem_access"))

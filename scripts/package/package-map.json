@@ -28,8 +28,10 @@
           "sql-init-guard": {
             "pgsql": {
               "files": [
+                "00_create_guard_detections.sql",
                 "01_create_guard_events.sql",
-                "02_create_guard_aim_samples.sql"
+                "02_create_guard_aim_samples.sql",
+                "03_add_guard_detection_ticks.sql"
               ]
             },
             "mysql": {

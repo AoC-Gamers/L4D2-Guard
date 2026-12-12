@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.5
+
+- Los registros de Guard incluyen el tick de la demo cuando SourceTV está grabando. Los bloques KeyValues guardan los detalles de cada evento en campos propios y omiten el campo duplicado `message`.
+- Guard SQL 1.1.0 guarda `server_tick` y `demo_tick` en `guard_detections`. Las filas históricas conservan ambos valores en `NULL` y las auditorías sin grabación conservan `demo_tick` en `NULL`.
+
 ## 1.8.4
 
 - La ayuda de `l4d2_guard_common_infected_flags` aclara qué observaciones se guardan. Se mantienen los valores `0` (desactivado), `1` (Aimbot), `2` (Aimlock) y `3` (ambos, predeterminado).

@@ -63,6 +63,9 @@ public void OnClientSayCommand_Post(int client, const char[] command, const char
 
 		if (g_cvLog.BoolValue) {
 			KeyValues record = l4d2_guard_log_setup_client(client, "chat_clear");
+			if (record != null) {
+				record.SetString("chat_text", sArgs);
+			}
 			Format(line_buffer, sizeof(line_buffer),
 				"%s was detected using Chat-Clear (%s).",
 				line_buffer, sDetails);
@@ -151,6 +154,9 @@ static void check_name(int client, const char []name)
 
 		if (g_cvLog.BoolValue) {
 			KeyValues record = l4d2_guard_log_setup_client(client, "invalid_name");
+			if (record != null) {
+				record.SetString("attempted_name", name);
+			}
 			Format(line_buffer, sizeof(line_buffer),
 				"%s had newline characters in their name (%s).", line_buffer, name);
 
@@ -165,6 +171,9 @@ static void check_name(int client, const char []name)
 		/* Invalid name. */
 		if (g_cvLogMisc.BoolValue) {
 			KeyValues record = l4d2_guard_log_setup_client(client, "invalid_name_kick");
+			if (record != null) {
+				record.SetString("attempted_name", name);
+			}
 			Format(line_buffer, sizeof(line_buffer),
 				"%s was kicked for having invalid characters in their name (%s).", line_buffer, name);
 

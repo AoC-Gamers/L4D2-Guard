@@ -346,9 +346,10 @@ static void l4d2_guard_detected_aimbot(int client, float delta, float td, int fl
 		KeyValues record = l4d2_guard_log_setup_client(client, "aimbot");
 		if (record != null) {
 			record.SetNum("server_tick", serverTick);
+			record.SetNum("detections", detections);
 			record.SetString("target", aim_target_names[target]);
 			record.SetNum("headshot", headshot);
-			record.SetNum("signals", flags);
+			record.SetNum("signals", context.signals);
 			record.SetFloat("delta", delta);
 			record.SetFloat("total_delta", td);
 			record.SetString("map", map);

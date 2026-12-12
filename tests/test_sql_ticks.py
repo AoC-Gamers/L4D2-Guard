@@ -1,0 +1,39 @@
+"""Exercise the satellite's DDL and audit INSERT against SQLite."""
+import re
+import sqlite3
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = (ROOT / "addons/sourcemod/scripting/l4d2_guard_sql.sp").read_text()
+
+
+def query(start, end):
+    fragment = SOURCE[SOURCE.index(start):SOURCE.index(end, SOURCE.index(start))]
+    return "".join(re.findall(r'"([^"\n]*)"', fragment))
+
+
+class SqlTickTests(unittest.TestCase):
+    def test_fresh_and_existing_tables_preserve_nullable_ticks(self):
+        create = query('"CREATE TABLE', ', generation);')
+        insert = query('"INSERT INTO', ',\n\t\tname,')
+        params = ("player", "STEAM_1:1:1", "127.0.0.1", "aimbot", 1, 2,
+                  1, 2, 3, 0, 0, 0, "map", 2, "weapon", *([0] * 10), "1.8.4")
+        migrations = re.findall(r'"(ALTER TABLE guard_detections [^"]*)"', SOURCE)
+        self.assertEqual(len(migrations), 2)
+        for legacy in (False, True):
+            with self.subTest(legacy=legacy), sqlite3.connect(":memory:") as db:
+                if legacy:
+                    db.execute(create.split(", server_tick INTEGER")[0] + ")")
+                    count = len(params)
+                    db.execute("INSERT INTO guard_detections VALUES (" + ",".join(["?"] * count) + ")", params)
+                db.execute(create)
+                for ddl in migrations:
+                    columns = {col[0] for col in db.execute("SELECT * FROM guard_detections WHERE 1=0").description}
+                    if ddl.split()[-2] not in columns:
+                        db.execute(ddl)
+                for demo_tick in (-1, 0, 29484):
+                    db.execute(insert % (*params, 29721, demo_tick))
+                rows = db.execute("SELECT server_tick, demo_tick FROM guard_detections ORDER BY rowid").fetchall()
+                expected = [(29721, None), (29721, 0), (29721, 29484)]
+                self.assertEqual(rows, ([(None, None)] if legacy else []) + expected)

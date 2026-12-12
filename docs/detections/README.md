@@ -112,10 +112,20 @@ asegúrate de que la ConVar tenga el valor deseado. Las escrituras comienzan al
 terminar la inicialización de la tabla. El satélite escribe la versión del core en `guard_version`
 y el identificador de Steam en `steamid` (SteamID2).
 
+El satélite 1.1.0 registra `server_tick` y `demo_tick` al recibir la auditoría.
+El segundo contiene el tick del grabador SourceTV activo, incluido el 0. Queda
+en SQL `NULL` cuando el grabador no facilita un tick. Las filas anteriores
+conservan ambos campos en `NULL`. Al conectar, el satélite comprueba las
+columnas y añade las que falten antes de escribir. En PostgreSQL el propietario
+también puede preparar una tabla existente con
+`pgsql/03_add_guard_detection_ticks.sql` antes de actualizar el plugin.
+
 ### Scripts de inicialización
 
 El ZIP incluye `configs/sql-init-guard/{pgsql,mysql,sqlite}/` bajo SourceMod.
-Ejecuta `01_create_guard_events.sql` y después `02_create_guard_aim_samples.sql`
+Para inicializar `guard_detections` en una base PostgreSQL nueva, ejecuta
+`pgsql/00_create_guard_detections.sql`. Para preparar las tablas auxiliares,
+ejecuta `01_create_guard_events.sql` y después `02_create_guard_aim_samples.sql`
 con el cliente del motor correspondiente. En SQLite activa
 `PRAGMA foreign_keys = ON` en cada conexión que escriba. Ambos scripts se pueden
 repetir sobre el mismo esquema. `occurred_at` se expresa en segundos Unix y
@@ -259,9 +269,16 @@ de cada instancia.
 
 El archivo KeyValues es una secuencia de bloques independientes con raíz
 `"l4d2_guard"`. Cada bloque contiene el evento, la versión, el timestamp Unix
-y el mensaje legible. Las detecciones de Aimbot y Aimlock también exponen
+y el tick del servidor. Los nuevos bloques guardan los detalles en campos propios.
+Los bloques históricos pueden incluir también `message`. Las detecciones de Aimbot y Aimlock también exponen
 el mapa, el arma y las posiciones como claves individuales. Para importar
 un bloque en SourceMod, activa `SetEscapeSequences(true)` en el lector.
+
+Con SourceTV Manager cargado y una demo en grabación, Guard añade el tick actual
+del grabador (`demo_tick` en KeyValues o `DemoTick` en texto). El tick 0 es válido.
+Una vez abierta esa demo, usa `demo_gototick <demo_tick>` en la consola. El valor
+corresponde al momento del registro y puede diferir de `server_tick`.
+Si el grabador está inactivo o el tick no está disponible, el campo se omite.
 
 El encabezado del log identifica al jugador con `AccountID` y `SteamID64`.
 Si no hay una identidad de Steam validada, ambos campos muestran `unknown`.

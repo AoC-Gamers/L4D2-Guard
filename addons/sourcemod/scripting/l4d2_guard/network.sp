@@ -23,6 +23,10 @@ static void detected_lerp_exploit(int client, float lerp, int maxLerp)
 
 	if (g_cvLogMisc.BoolValue) {
 		KeyValues record = l4d2_guard_log_setup_client(client, "interpolation");
+		if (record != null) {
+			record.SetFloat("interp_ms", lerp * 1000.0);
+			record.SetNum("limit_ms", maxLerp);
+		}
 		Format(line_buffer, sizeof(line_buffer),
 			"%s was kicked for exploiting interpolation (%.3fms / %dms max).",
 			line_buffer, lerp * 1000.0, maxLerp);
