@@ -66,6 +66,13 @@ detector y pueden contribuir al seguimiento cuando la cuenta se valide.
   de ban de esa carga. Si el ID es inválido, corresponde a un ban o caducó,
   devuelve `false` y conserva el destino. La señal que abre el seguimiento
   se entrega antes de `Tracking_Started`.
+- `L4D2Guard_GetDetectionEvidence(detectionId, result, length)` está disponible
+  desde 1.8.8. Copia un JSON de hasta `L4D2_GUARD_EVIDENCE_LENGTH - 1` bytes
+  con la misma vigencia que el detalle. Incluye `target` y la clase conocida
+  `infected_class`. Aimbot añade `headshot` y, si hay impactos, `hit_count`
+  y `hitgroups`. Aimlock añade `first_target` y la clase conocida de la primera
+  muestra en `first_infected_class`. El consumidor comprueba el native opcional.
+  Si falta el ID o el búfer es insuficiente, devuelve `false` sin escribir.
 - `L4D2Guard_GetDetectionContext(detectionId, result)` copia un
   `L4D2GuardDetectionContext` con tipo, AccountID, SteamID64, mapa, arma,
   categoría de objetivo y posiciones del jugador y del objetivo. Aimbot añade

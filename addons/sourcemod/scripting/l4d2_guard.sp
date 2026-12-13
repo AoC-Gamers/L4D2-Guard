@@ -156,6 +156,7 @@ public APLRes AskPluginLoad2(Handle hMyself, bool bLate, char[] sError, int err_
 
 	g_Runtime.lateLoad = bLate;
 	CreateNative("L4D2Guard_GetTrackingSnapshot", Native_L4D2GuardGetTrackingSnapshot);
+	CreateNative("L4D2Guard_GetDetectionEvidence", Native_L4D2GuardGetDetectionEvidence);
 	CreateNative("L4D2Guard_GetDetectionDetails", Native_L4D2GuardGetDetectionDetails);
 	CreateNative("L4D2Guard_GetDetectionContext", Native_L4D2GuardGetDetectionContext);
 	CreateNative("L4D2Guard_GetAuditHits", Native_L4D2GuardGetAuditHits);

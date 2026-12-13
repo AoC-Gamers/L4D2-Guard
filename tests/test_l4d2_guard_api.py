@@ -47,6 +47,7 @@ class L4D2GuardApiTests(unittest.TestCase):
             function(source, "L4D2Guard_EmitTracking"),
             function(source, "L4D2Guard_EmitBanRequested"),
             function(source, "detection_history_slot", "int"),
+            function(source, "Native_L4D2GuardGetDetectionEvidence", "int"),
             function(source, "Native_L4D2GuardGetDetectionContext", "int"),
             function(source, "Native_L4D2GuardGetDetectionDetails", "int"),
             function(source, "Native_L4D2GuardGetTrackingSnapshot", "int"),
@@ -55,6 +56,7 @@ class L4D2GuardApiTests(unittest.TestCase):
 #include <cassert>
 #include <cstddef>
 #include <cstdio>
+#include <cstring>
 #include <string>
 #include <vector>
 
@@ -88,6 +90,8 @@ struct L4D2GuardDetectionContext {
     L4D2GuardDetection detection;
     char steamId64[32];
     float targetPos[3];
+    int target, firstTarget;
+    bool headshot;
 };
 L4D2GuardDetectionContext g_DetectionContexts[L4D2_GUARD_DETECTION_HISTORY], captured;
 constexpr int AuthId_SteamID64 = 1;
@@ -127,7 +131,21 @@ L4D2GuardDetectionDetails g_DetectionDetails[L4D2_GUARD_DETECTION_HISTORY];
 L4D2GuardDetectionDetails detailsDuringForward{};
 L4D2GuardDetectionDetails* detailDestination = nullptr;
 int queriedDetectionId = 0;
-int GetNativeCell(int parameter) { assert(parameter == 1); return queriedDetectionId; }
+constexpr int L4D2_GUARD_EVIDENCE_LENGTH = 320, L4D2_GUARD_HITS_LENGTH = 192, L4D2_GUARD_CLASS_LENGTH = 16;
+char g_DetectionEvidence[L4D2_GUARD_DETECTION_HISTORY][L4D2_GUARD_EVIDENCE_LENGTH];
+const char* aim_target_names[] = {"common","special"};
+using L4D2ZombieClassType = int;
+constexpr int L4D2ZombieClass_None = 0;
+#define FormatEx std::snprintf
+void aim_class_name(int id, char* name, int size) { std::snprintf(name,size,"%s",id == 2 ? "tank" : id ? "hunter" : ""); }
+int hit_format(const int* counts, char* hits, int size) {
+    if (!counts) return 0;
+    std::snprintf(hits,size,"{\"head\":%d}",counts[1]); return counts[1];
+}
+int GetNativeCell(int parameter) { return parameter == 3 ? L4D2_GUARD_EVIDENCE_LENGTH : queriedDetectionId; }
+std::string evidence;
+int Native_L4D2GuardGetDetectionEvidence(int,int);
+void SetNativeString(int, const char* value, int) { evidence=value; }
 void SetNativeArray(int parameter, const L4D2GuardDetectionDetails& row, std::size_t size) {
     assert(parameter == 2 && size == sizeof(row) && detailDestination);
     *detailDestination = row;
@@ -159,6 +177,7 @@ void Call_Finish() {
         assert(notifications.back().cells.size() == 4);
         assert(queryDetection(notifications.back().cells.at(3), detailsDuringForward));
         assert(Native_L4D2GuardGetDetectionContext(0, 2));
+        assert(Native_L4D2GuardGetDetectionEvidence(0, 3));
         assert(captured.accountId == notifications.back().cells[1]);
         assert(captured.detection == notifications.back().cells[2]);
     }
@@ -171,7 +190,10 @@ int main() {
                 {-147, CHEAT_AIMLOCK, 2, 42, true}}, 2};
     L4D2Guard_EmitDetection(3, CHEAT_AIMBOT, "unavailable", sample, 1234);
     assert(notifications.empty());
-    L4D2Guard_EmitDetection(1, CHEAT_AIMBOT, "first signal", sample, 1234);
+    sample.target=1;
+    int counts[10]={0,2};
+    L4D2Guard_EmitDetection(1, CHEAT_AIMBOT, "first signal", sample, 1234, 1, 0, counts);
+    assert(evidence==R"({"target":"special","infected_class":"hunter","headshot":false,"hit_count":2,"hitgroups":{"head":2}})");
     assert((notifications.back().cells == std::vector<int>{1, -147, 1, 1}));
     assert(notifications.back().kind == detectionForward && notifications.back().text.empty());
     assert(detailsDuringForward.trackingId == 0 && detailsDuringForward.serverTick == 1234);
@@ -227,11 +249,20 @@ int main() {
     L4D2Guard_EmitDetection(2, CHEAT_AIMBOT, "reused slot", sample, 1234);
     assert(!queryDetection(1, result) && std::string(result.details) == "first signal");
     assert(!Native_L4D2GuardGetDetectionContext(0, 2));
+    assert(!Native_L4D2GuardGetDetectionEvidence(0, 3));
+    assert(evidence==R"({"target":"special","headshot":false})");
     assert(queryDetection(g_L4D2GuardNextNotificationId, result));
     assert(std::string(result.details) == "reused slot");
     assert(!queryDetection(g_L4D2GuardNextNotificationId + 1, result));
+    sample.firstTarget=1;
+    L4D2Guard_EmitDetection(2, CHEAT_AIMLOCK, "pair", sample, 1235, 2, 1);
+    assert(evidence==R"({"target":"special","infected_class":"tank","first_target":"special","first_infected_class":"hunter"})");
 }
 '''
+        code = code.replace("L4D2ZombieClassType infectedClass,", "L4D2ZombieClassType infectedClass = 0,")
+        code = code.replace("const int counts[GUARD_HIT_GROUPS] = {0, ...}", "const int* counts = nullptr")
+        code = code.replace("g_DetectionEvidence[slot][offset]", "g_DetectionEvidence[slot] + offset")
+        code = code.replace("strlen(g_DetectionEvidence[slot])", "int(strlen(g_DetectionEvidence[slot]))")
         code = code.replace("const char[] details", "const char* details")
         code = code.replace("const char[] reason", "const char* reason")
         code = code.replace("Handle plugin, int numParams", "Handle, int")

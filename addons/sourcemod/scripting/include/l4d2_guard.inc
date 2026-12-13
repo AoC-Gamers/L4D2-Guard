@@ -109,6 +109,11 @@ native int L4D2Guard_GetTrackingSnapshot(ArrayList snapshot);
  */
 native bool L4D2Guard_GetDetectionDetails(int detectionId, L4D2GuardDetectionDetails result);
 
+/** Optional since 1.8.8. Closed JSON projection for this detection only.
+ * Same history as GetDetectionDetails. False leaves the destination untouched. */
+#define L4D2_GUARD_EVIDENCE_LENGTH 320
+native bool L4D2Guard_GetDetectionEvidence(int detectionId, char[] result, int length);
+
 /**
  * Called when L4D2 Guard reports a normalized detection for a validated player.
  *
@@ -198,6 +203,7 @@ public void __pl_l4d2_guard_SetNTVOptional()
 	MarkNativeAsOptional("L4D2Guard_GetAuditInfectedClass");
 	MarkNativeAsOptional("L4D2Guard_GetTrackingSnapshot");
 	MarkNativeAsOptional("L4D2Guard_GetDetectionDetails");
+	MarkNativeAsOptional("L4D2Guard_GetDetectionEvidence");
 	MarkNativeAsOptional("L4D2Guard_GetDetectionContext");
 }
 #endif

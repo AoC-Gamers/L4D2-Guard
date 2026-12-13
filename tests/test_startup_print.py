@@ -80,6 +80,7 @@ int natives = 0;
 char log_file[64];
 constexpr int Path_SM = 0;
 constexpr int Native_L4D2GuardGetTrackingSnapshot = 6;
+constexpr int Native_L4D2GuardGetDetectionEvidence = 11;
 constexpr int Native_L4D2GuardGetDetectionContext = 8;
 constexpr int Native_L4D2GuardGetAuditHits = 9;
 constexpr int Native_L4D2GuardGetAuditInfectedClass = 10;
@@ -102,7 +103,7 @@ int main() {
     engine = Engine_Left4Dead2;
     assert(AskPluginLoad2(0, true, error, sizeof(error)) == APLRes_Success);
     assert((libraries == std::vector<std::string>{"l4d2_guard"}));
-    assert(natives == 5);
+    assert(natives == 6);
     assert(std::string(log_file) == "logs/l4d2_guard.log");
     assert(g_Runtime.lateLoad);
 }

@@ -348,7 +348,7 @@ static void l4d2_guard_detected_aimbot(int client, float delta, float td, int fl
 	context.headshot = headshot;
 	context.delta = delta;
 	context.totalDelta = td;
-	L4D2Guard_EmitDetection(client, CHEAT_AIMBOT, sDetails, context, serverTick);
+	L4D2Guard_EmitDetection(client, CHEAT_AIMBOT, sDetails, context, serverTick, infectedClass, .counts = counts);
 	if (detections < 2)
 		return;
 	else

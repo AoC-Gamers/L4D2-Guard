@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.8
+
+- El native opcional `L4D2Guard_GetDetectionEvidence` entrega la categoría, las clases y los impactos disponibles por ID de detección, incluso antes de abrir el seguimiento.
+
 ## 1.8.7
 
 - Los registros de Aimbot y Aimlock incluyen la clase del infectado especial observado. Aimlock conserva por separado las clases de la primera y la segunda muestra. Se mantienen las reglas de detección y sanción.

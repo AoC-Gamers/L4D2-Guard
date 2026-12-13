@@ -209,7 +209,7 @@ static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, cons
 	context.firstTarget = firstTarget[client];
 	context.firstPlayerPos = firstPlayerPos[client];
 	context.firstTargetPos = firstTargetPos[client];
-	L4D2Guard_EmitDetection(client, CHEAT_AIMLOCK, sDetails, context, serverTick);
+	L4D2Guard_EmitDetection(client, CHEAT_AIMLOCK, sDetails, context, serverTick, infectedClass, firstClass[client]);
 	if (detections < 2)
 		return;
 	else

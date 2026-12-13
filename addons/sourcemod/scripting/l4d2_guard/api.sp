@@ -8,6 +8,7 @@ int g_L4D2GuardNextNotificationId;
 static int g_DetectionIds[L4D2_GUARD_DETECTION_HISTORY];
 static L4D2GuardDetectionDetails g_DetectionDetails[L4D2_GUARD_DETECTION_HISTORY];
 
+static char g_DetectionEvidence[L4D2_GUARD_DETECTION_HISTORY][L4D2_GUARD_EVIDENCE_LENGTH];
 static L4D2GuardDetectionContext g_DetectionContexts[L4D2_GUARD_DETECTION_HISTORY];
 
 void L4D2Guard_CreateForwards()
@@ -41,7 +42,9 @@ int L4D2Guard_FindTrackingId(int accountId, int cheat, bool includeOpening)
 	return 0;
 }
 
-void L4D2Guard_EmitDetection(int client, int cheat, const char[] details, const L4D2GuardDetectionContext context, int serverTick)
+void L4D2Guard_EmitDetection(int client, int cheat, const char[] details, const L4D2GuardDetectionContext context, int serverTick,
+		L4D2ZombieClassType infectedClass, L4D2ZombieClassType firstClass = L4D2ZombieClass_None,
+		const int counts[GUARD_HIT_GROUPS] = {0, ...})
 {
 	if (g_L4D2GuardDetectionForward == null || !is_player_valid(client) || IsFakeClient(client))
 		return;
@@ -59,6 +62,32 @@ void L4D2Guard_EmitDetection(int client, int cheat, const char[] details, const 
 	g_DetectionDetails[slot].trackingId = L4D2Guard_FindTrackingId(accountId, cheat, true);
 	g_DetectionDetails[slot].serverTick = serverTick;
 	strcopy(g_DetectionDetails[slot].details, sizeof(g_DetectionDetails[].details), details);
+
+	// Only constants, normalized class names and bounded integers cross this API.
+	char name[L4D2_GUARD_CLASS_LENGTH];
+	int offset = FormatEx(g_DetectionEvidence[slot], L4D2_GUARD_EVIDENCE_LENGTH,
+		"{\"target\":\"%s\"", aim_target_names[context.target]);
+	aim_class_name(infectedClass, name, sizeof(name));
+	if (name[0])
+		offset += FormatEx(g_DetectionEvidence[slot][offset], L4D2_GUARD_EVIDENCE_LENGTH - offset,
+			",\"infected_class\":\"%s\"", name);
+	if (cheat == CHEAT_AIMBOT) {
+		char hits[L4D2_GUARD_HITS_LENGTH];
+		int total = hit_format(counts, hits, sizeof(hits));
+		offset += FormatEx(g_DetectionEvidence[slot][offset], L4D2_GUARD_EVIDENCE_LENGTH - offset,
+			",\"headshot\":%s", context.headshot ? "true" : "false");
+		if (total)
+			offset += FormatEx(g_DetectionEvidence[slot][offset], L4D2_GUARD_EVIDENCE_LENGTH - offset,
+				",\"hit_count\":%d,\"hitgroups\":%s", total, hits);
+	} else {
+		offset += FormatEx(g_DetectionEvidence[slot][offset], L4D2_GUARD_EVIDENCE_LENGTH - offset,
+			",\"first_target\":\"%s\"", aim_target_names[context.firstTarget]);
+		aim_class_name(firstClass, name, sizeof(name));
+		if (name[0])
+			offset += FormatEx(g_DetectionEvidence[slot][offset], L4D2_GUARD_EVIDENCE_LENGTH - offset,
+				",\"first_infected_class\":\"%s\"", name);
+	}
+	strcopy(g_DetectionEvidence[slot][offset], L4D2_GUARD_EVIDENCE_LENGTH - offset, "}");
 
 	Call_StartForward(g_L4D2GuardDetectionForward);
 	Call_PushCell(client);
@@ -116,6 +145,15 @@ static int detection_history_slot(int detectionId)
 		return -1;
 
 	return slot;
+}
+
+public int Native_L4D2GuardGetDetectionEvidence(Handle plugin, int numParams)
+{
+	int slot = detection_history_slot(GetNativeCell(1));
+	if (slot == -1 || GetNativeCell(3) <= strlen(g_DetectionEvidence[slot]))
+		return false;
+	SetNativeString(2, g_DetectionEvidence[slot], GetNativeCell(3));
+	return true;
 }
 
 public int Native_L4D2GuardGetDetectionContext(Handle plugin, int numParams)
