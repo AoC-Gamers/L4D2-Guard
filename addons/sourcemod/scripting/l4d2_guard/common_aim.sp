@@ -118,5 +118,8 @@ void common_aim_observe_kill(int client, int victim, int shot, const float eyes[
 	Format(line_buffer, sizeof(line_buffer), "%s [Common aim observation] Map=%s Weapon=%s AimbotSnap=%d Aimlock=%d Targets=%d->%d ShotTicks=%d->%d Turn=%.1f Interval=%.3f Hold=%.3f",
 		line_buffer, map, weapon, (signals & Common_Aimbot) != 0, (signals & Common_Aimlock) != 0,
 		previous.targetRef, current.targetRef, previous.tick, current.tick, turn, elapsed, hold);
+	int counts[GUARD_HIT_GROUPS];
+	hit_snapshot(client, current.targetRef, counts);
+	hit_append_log(record, counts);
 	l4d2_guard_log(true, record);
 }

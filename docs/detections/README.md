@@ -112,13 +112,35 @@ asegúrate de que la ConVar tenga el valor deseado. Las escrituras comienzan al
 terminar la inicialización de la tabla. El satélite escribe la versión del core en `guard_version`
 y el identificador de Steam en `steamid` (SteamID2).
 
-El satélite 1.1.0 registra `server_tick` y `demo_tick` al recibir la auditoría.
+Desde la versión 1.1.0, el satélite registra `server_tick` y `demo_tick` al recibir la auditoría.
 El segundo contiene el tick del grabador SourceTV activo, incluido el 0. Queda
 en SQL `NULL` cuando el grabador no facilita un tick. Las filas anteriores
 conservan ambos campos en `NULL`. Al conectar, el satélite comprueba las
 columnas y añade las que falten antes de escribir. En PostgreSQL el propietario
 también puede preparar una tabla existente con
 `pgsql/03_add_guard_detection_ticks.sql` antes de actualizar el plugin.
+
+### Impactos por zona
+
+Desde Guard 1.8.6, los registros de Aimbot incluyen `hit_count` y un bloque
+`hitgroups` en KeyValues. En texto se ven como
+`HitCount=8 Hitgroups={"head":2,"chest":5,"left_arm":1}`. Guard observa
+`SDKHook_TraceAttackPost` de SDKHooks y cuenta las trazas de la víctima
+evaluada desde el último `weapon_fire` del atacante en ese comando hasta la baja.
+El recuento puede incluir varios perdigones. Describe las trazas observadas,
+sin garantizar daño efectivo por traza. El campo `headshot` conserva el valor
+del evento del juego. Las zonas posibles son `generic`, `head`, `chest`,
+`stomach`, `left_arm`, `right_arm`, `left_leg`, `right_leg`, `gear` y `other`.
+
+Guard SQL 1.2.0 guarda el total en `hit_count` (INTEGER) y la distribución
+en `hitgroups` (TEXT con JSON) en la misma auditoría positiva de Aimbot.
+En PostgreSQL se puede aplicar antes `pgsql/04_add_guard_detection_hits.sql`.
+Los registros históricos, las demás auditorías y las muestras sin trazas
+asociadas o con más de 64 trazas por disparo conservan ambos campos en
+`NULL`. En los logs se omiten cuando faltan datos. Las observaciones de
+comunes incluyen sólo el blanco actual y siguen siendo exclusivas del log.
+El recuento se guarda antes del temporizador y queda fuera de las decisiones
+de detección y sanción.
 
 ### Scripts de inicialización
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.6
+
+- Guard registra los impactos por zona de la víctima evaluada en los logs de Aimbot y de observaciones de comunes. Varios perdigones mantienen una sola evaluación por disparo. Se conservan los criterios de detección y sanción.
+- Guard SQL 1.2.0 agrega `hit_count` y `hitgroups` opcionales a `guard_detections`. La migración conserva las filas históricas y el nuevo native `L4D2Guard_GetAuditHits` mantiene la firma de `L4D2Guard_OnAudit`.
+
 ## 1.8.5
 
 - Los registros de Guard incluyen el tick de la demo cuando SourceTV está grabando. Los bloques KeyValues guardan los detalles de cada evento en campos propios y omiten el campo duplicado `message`.

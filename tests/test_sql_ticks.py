@@ -20,7 +20,7 @@ class SqlTickTests(unittest.TestCase):
         params = ("player", "STEAM_1:1:1", "127.0.0.1", "aimbot", 1, 2,
                   1, 2, 3, 0, 0, 0, "map", 2, "weapon", *([0] * 10), "1.8.4")
         migrations = re.findall(r'"(ALTER TABLE guard_detections [^"]*)"', SOURCE)
-        self.assertEqual(len(migrations), 2)
+        self.assertEqual(len(migrations), 4)
         for legacy in (False, True):
             with self.subTest(legacy=legacy), sqlite3.connect(":memory:") as db:
                 if legacy:
@@ -33,7 +33,12 @@ class SqlTickTests(unittest.TestCase):
                     if ddl.split()[-2] not in columns:
                         db.execute(ddl)
                 for demo_tick in (-1, 0, 29484):
-                    db.execute(insert % (*params, 29721, demo_tick))
+                    db.execute(insert % (*params, 29721, demo_tick, 0, ""))
                 rows = db.execute("SELECT server_tick, demo_tick FROM guard_detections ORDER BY rowid").fetchall()
                 expected = [(29721, None), (29721, 0), (29721, 29484)]
                 self.assertEqual(rows, ([(None, None)] if legacy else []) + expected)
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM guard_detections WHERE hit_count IS NOT NULL OR hitgroups IS NOT NULL").fetchone(), (0,))
+                distribution = '{"head":2,"chest":5,"left_arm":1}'
+                db.execute(insert % (*params, 29721, 29484, 8, distribution))
+                self.assertEqual(db.execute("SELECT detection, hit_count, hitgroups FROM guard_detections WHERE hit_count IS NOT NULL").fetchall(),
+                                 [(2, 8, distribution)])

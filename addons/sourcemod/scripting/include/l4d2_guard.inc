@@ -161,6 +161,15 @@ forward void L4D2Guard_OnBanRequested(int client, int accountId, L4D2GuardDetect
 forward void L4D2Guard_OnAudit(int client, const char[] detector, int disposition, float data1, float data2,
 	const float angles[3], const char[] version);
 
+#define L4D2_GUARD_HITS_LENGTH 192
+
+/**
+ * During a positive Aimbot audit, returns the trace count for the evaluated
+ * victim and writes a JSON object of hitgroup counts. Returns 0 when absent
+ * or the buffer is too small. Available since Guard 1.8.6.
+ */
+native int L4D2Guard_GetAuditHits(int client, char[] json, int length);
+
 #if !defined L4D2_GUARD_PROVIDER
 public SharedPlugin __pl_l4d2_guard =
 {
@@ -175,6 +184,7 @@ public SharedPlugin __pl_l4d2_guard =
 
 public void __pl_l4d2_guard_SetNTVOptional()
 {
+	MarkNativeAsOptional("L4D2Guard_GetAuditHits");
 	MarkNativeAsOptional("L4D2Guard_GetTrackingSnapshot");
 	MarkNativeAsOptional("L4D2Guard_GetDetectionDetails");
 	MarkNativeAsOptional("L4D2Guard_GetDetectionContext");

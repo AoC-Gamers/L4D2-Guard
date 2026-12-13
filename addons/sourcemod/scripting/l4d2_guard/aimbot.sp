@@ -12,8 +12,15 @@ void aimbot_begin_command(int client, int tick)
 public void event_aimbot_weapon_fire(Event event, const char[] name, bool dontBroadcast)
 {
 	int client = GetClientOfUserId(event.GetInt("userid"));
-	if (is_player_valid(client) && !IsFakeClient(client) && aimbot_command_tick[client] == GetGameTickCount())
+	if (is_player_valid(client) && !IsFakeClient(client) && aimbot_command_tick[client] == GetGameTickCount()) {
+		hit_begin_shot(client);
 		aimbot_fired_weapon[client] = view_as<L4D2WeaponId>(event.GetInt("weaponid"));
+	}
+}
+
+bool aim_has_current_shot(int client)
+{
+	return aimbot_fired_weapon[client] != L4D2WeaponId_None && aimbot_command_tick[client] == GetGameTickCount();
 }
 
 /* Claim at death time so later commands cannot replace the shot. */
@@ -143,6 +150,9 @@ void event_death_shared(int userid, int client, int victim, bool common, Event e
 	pack.WriteFloat(deathpos[2]);
 	pack.WriteString(weaponName);
 	pack.WriteCell(event.GetBool("headshot"));
+	int counts[GUARD_HIT_GROUPS];
+	hit_snapshot(client, EntIndexToEntRef(victim), counts);
+	pack.WriteCellArray(counts, sizeof(counts));
 }
 
 public Action timer_check_aimbot(Handle timer, DataPack pack)
@@ -286,15 +296,17 @@ public Action timer_check_aimbot(Handle timer, DataPack pack)
 		char weapon[72];
 		pack.ReadString(weapon, sizeof(weapon));
 		bool headshot = pack.ReadCell() != 0;
+		int counts[GUARD_HIT_GROUPS];
+		pack.ReadCellArray(counts, sizeof(counts));
 		aimbot_flagged[target]++;
-		l4d2_guard_detected_aimbot(client, delta, total_delta, detected, target, weapon, headshot, killpos, deathpos);
+		l4d2_guard_detected_aimbot(client, delta, total_delta, detected, target, weapon, headshot, killpos, deathpos, counts);
 	}
 
 	return Plugin_Continue;
 }
 
 static void l4d2_guard_detected_aimbot(int client, float delta, float td, int flags, L4D2GuardTarget target, const char[] weapon, bool headshot,
-	const float playerPos[3], const float targetPos[3])
+	const float playerPos[3], const float targetPos[3], const int counts[GUARD_HIT_GROUPS])
 {
 	if (playerinfo_banned_flags[client][CHEAT_AIMBOT])
 		return;
@@ -361,12 +373,13 @@ static void l4d2_guard_detected_aimbot(int client, float delta, float td, int fl
 			"%s is suspected of using an aimbot (%s).",
 			line_buffer, sDetails);
 
+		hit_append_log(record, counts);
 		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue == 2)
 			l4d2_guard_log_extra(client);
 	}
-	L4D2Guard_EmitAudit(client, "aimbot", aimbot_detection[client], float(flags), td);
+	L4D2Guard_EmitAudit(client, "aimbot", aimbot_detection[client], float(flags), td, counts);
 
 	int banThreshold = g_cvAimbot.IntValue;
 	if (banThreshold > 1 && aimbot_detection[client] >= banThreshold

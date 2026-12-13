@@ -19,6 +19,7 @@
 
 #include <sourcemod>
 #include <sdktools>
+#include <sdkhooks>
 #include <colors>
 #include <left4dhooks>
 
@@ -40,6 +41,7 @@
 #include "l4d2_guard/recording.sp"
 #include "l4d2_guard/logging.sp"
 
+#include "l4d2_guard/hitgroups.sp"
 #include "l4d2_guard/common_aim.sp"
 #include "l4d2_guard/aimbot.sp"
 #include "l4d2_guard/aimlock.sp"
@@ -92,9 +94,14 @@ public void OnPluginStart()
 
 	if (g_Runtime.lateLoad) {
 		for (int i = 1; i <= MaxClients; i++) {
-			if (IsClientInGame(i))
+			if (IsClientInGame(i)) {
 				l4d2_guard_reset_client(i);
+				hit_hook_victim(i);
+			}
 		}
+		int entity = -1;
+		while ((entity = FindEntityByClassname(entity, "infected")) != -1)
+			hit_hook_victim(entity);
 	}
 
 	L4D2Guard_CreateForwards();
@@ -150,6 +157,7 @@ public APLRes AskPluginLoad2(Handle hMyself, bool bLate, char[] sError, int err_
 	CreateNative("L4D2Guard_GetTrackingSnapshot", Native_L4D2GuardGetTrackingSnapshot);
 	CreateNative("L4D2Guard_GetDetectionDetails", Native_L4D2GuardGetDetectionDetails);
 	CreateNative("L4D2Guard_GetDetectionContext", Native_L4D2GuardGetDetectionContext);
+	CreateNative("L4D2Guard_GetAuditHits", Native_L4D2GuardGetAuditHits);
 	RegPluginLibrary("l4d2_guard");
 
 	/* Build the log path for the file in case the user has overridden sm_basepath. */
@@ -189,6 +197,7 @@ public void OnLibraryRemoved(const char[] name)
 
 public void OnClientPutInServer(int client)
 {
+	hit_hook_victim(client);
 	l4d2_guard_reset_client(client);
 	int accountId = GetSteamAccountID(client);
 	if (accountId != 0) {

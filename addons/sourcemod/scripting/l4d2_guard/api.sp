@@ -159,12 +159,35 @@ public int Native_L4D2GuardGetTrackingSnapshot(Handle plugin, int numParams)
 	return snapshot.Length;
 }
 
-void L4D2Guard_EmitAudit(int client, const char[] detector, int disposition, float data1 = 0.0, float data2 = 0.0)
+// Scope the optional metadata to the synchronous forward, including nested audits.
+static int auditHitClient;
+static int auditHitCounts[GUARD_HIT_GROUPS];
+
+public int Native_L4D2GuardGetAuditHits(Handle plugin, int numParams)
+{
+	if (!auditHitClient || GetNativeCell(1) != auditHitClient)
+		return 0;
+
+	char json[L4D2_GUARD_HITS_LENGTH];
+	int total = hit_format(auditHitCounts, json, sizeof(json));
+	if (!total || GetNativeCell(3) <= strlen(json))
+		return 0;
+	SetNativeString(2, json, GetNativeCell(3));
+	return total;
+}
+
+void L4D2Guard_EmitAudit(int client, const char[] detector, int disposition, float data1 = 0.0, float data2 = 0.0,
+		const int counts[GUARD_HIT_GROUPS] = {0, ...})
 {
 	if (g_AuditForward.FunctionCount == 0)
 		return;
 	float angles[3];
 	get_player_log_angles(client, 0, true, angles);
+	int previousClient = auditHitClient;
+	int previousCounts[GUARD_HIT_GROUPS];
+	previousCounts = auditHitCounts;
+	auditHitClient = client;
+	auditHitCounts = counts;
 	Call_StartForward(g_AuditForward);
 	Call_PushCell(client);
 	Call_PushString(detector);
@@ -174,4 +197,6 @@ void L4D2Guard_EmitAudit(int client, const char[] detector, int disposition, flo
 	Call_PushArray(angles, sizeof(angles));
 	Call_PushString(PLUGIN_VERSION);
 	Call_Finish();
+	auditHitClient = previousClient;
+	auditHitCounts = previousCounts;
 }

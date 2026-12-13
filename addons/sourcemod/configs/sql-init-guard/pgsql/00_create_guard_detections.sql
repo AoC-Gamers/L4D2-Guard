@@ -26,5 +26,7 @@ CREATE TABLE IF NOT EXISTS guard_detections (
     game_ticktime FLOAT NOT NULL,
     guard_version varchar(20) NOT NULL,
     server_tick INTEGER,
-    demo_tick INTEGER
+    demo_tick INTEGER,
+    hit_count INTEGER,
+    hitgroups TEXT
 );
