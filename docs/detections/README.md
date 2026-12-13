@@ -142,6 +142,28 @@ comunes incluyen sólo el blanco actual y siguen siendo exclusivas del log.
 El recuento se guarda antes del temporizador y queda fuera de las decisiones
 de detección y sanción.
 
+### Clase de infectado especial
+
+Desde Guard 1.8.7, `infected_class` identifica la clase de la víctima de
+Aimbot al morir o del segundo objetivo de Aimlock. Para la primera muestra
+de Aimlock se guarda `first_infected_class`. Cada clase se lee con
+`L4D2_GetPlayerZombieClass` durante la muestra correspondiente. Se conserva
+la categoría de objetivo original. Los valores posibles son `smoker`,
+`boomer`, `hunter`, `spitter`, `jockey`, `charger` y `tank`.
+
+En texto, un par de Aimlock puede verse como
+`FirstInfectedClass=smoker InfectedClass=tank`. Los registros KeyValues
+usan los mismos nombres de campo que Guard SQL 1.3.0. Cada campo sin clase
+aplicable se omite en logs y queda en SQL `NULL`. Esto incluye objetivos
+supervivientes y clases desconocidas. Las filas históricas conservan
+ambos campos en `NULL`. En PostgreSQL la migración opcional previa es
+`pgsql/05_add_guard_detection_classes.sql`.
+
+El satélite consulta `L4D2Guard_GetAuditInfectedClass` durante
+`L4D2Guard_OnAudit`. Los nombres acompañan las detecciones positivas ya
+registradas, independientemente de los impactos disponibles. La clase
+queda fuera de los cálculos, contadores y decisiones de sanción.
+
 ### Scripts de inicialización
 
 El ZIP incluye `configs/sql-init-guard/{pgsql,mysql,sqlite}/` bajo SourceMod.

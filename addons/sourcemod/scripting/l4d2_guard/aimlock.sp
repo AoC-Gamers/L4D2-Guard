@@ -28,6 +28,7 @@ public Action timer_check_aimlock(Handle timer)
 	int players_processed = 0;
 	bool detected_aimlock[MAXPLAYERS + 1];
 	L4D2GuardTarget lockTarget[MAXPLAYERS + 1];
+	L4D2ZombieClassType lockClass[MAXPLAYERS + 1];
 	float playerPos[MAXPLAYERS + 1][3], targetPos[MAXPLAYERS + 1][3];
 
 	if (!g_cvEnabled.BoolValue || !g_cvAimlock.IntValue)
@@ -86,6 +87,7 @@ public Action timer_check_aimlock(Handle timer)
 			if (is_aimlocking(client, pos, pos2)) {
 				detected_aimlock[client] = true;
 				lockTarget[client] = category;
+				lockClass[client] = aim_infected_class(target);
 				targetPos[client] = pos2;
 			}
 		}
@@ -96,7 +98,7 @@ public Action timer_check_aimlock(Handle timer)
 	for (int i = 1; i <= MaxClients; i++) {
 		if (detected_aimlock[i]) {
 			aimlock_flagged[lockTarget[i]]++;
-			l4d2_guard_detected_aimlock(i, lockTarget[i], playerPos[i], targetPos[i]);
+			l4d2_guard_detected_aimlock(i, lockTarget[i], playerPos[i], targetPos[i], lockClass[i]);
 		}
 	}
 
@@ -144,7 +146,8 @@ static bool is_aimlocking(int client, float pos[3], float pos2[3])
 	return false;
 }
 
-static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, const float playerPos[3], const float targetPos[3])
+static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, const float playerPos[3], const float targetPos[3],
+	L4D2ZombieClassType infectedClass)
 {
 	if (playerinfo_banned_flags[client][CHEAT_AIMLOCK])
 		return;
@@ -164,9 +167,11 @@ static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, cons
 			GetClientUserId(client), aim_target_names[target], playerinfo_aimlock_sus[client]);
 
 	static L4D2GuardTarget firstTarget[MAXPLAYERS + 1];
+	static L4D2ZombieClassType firstClass[MAXPLAYERS + 1];
 	static float firstPlayerPos[MAXPLAYERS + 1][3], firstTargetPos[MAXPLAYERS + 1][3];
 	if (playerinfo_aimlock_sus[client] < 2) {
 		firstTarget[client] = target;
+		firstClass[client] = infectedClass;
 		firstPlayerPos[client] = playerPos;
 		firstTargetPos[client] = targetPos;
 		return;
@@ -231,12 +236,14 @@ static void l4d2_guard_detected_aimlock(int client, L4D2GuardTarget target, cons
 			"%s is suspected of using an aimlock (%s).",
 			line_buffer, sDetails);
 
+		aim_append_classes(record, infectedClass, firstClass[client]);
 		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue == 2)
 			l4d2_guard_log_extra(client);
 	}
-	L4D2Guard_EmitAudit(client, "aimlock", playerinfo_aimlock[client]);
+	L4D2Guard_EmitAudit(client, "aimlock", playerinfo_aimlock[client],
+		.infectedClass = infectedClass, .firstInfectedClass = firstClass[client]);
 
 	int banThreshold = g_cvAimlock.IntValue;
 	if (banThreshold > 1 && playerinfo_aimlock[client] >= banThreshold

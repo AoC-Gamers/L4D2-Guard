@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.7
+
+- Los registros de Aimbot y Aimlock incluyen la clase del infectado especial observado. Aimlock conserva por separado las clases de la primera y la segunda muestra. Se mantienen las reglas de detección y sanción.
+- Guard SQL 1.3.0 añade las columnas opcionales `infected_class` y `first_infected_class` a `guard_detections` y consulta el nuevo native `L4D2Guard_GetAuditInfectedClass` durante la auditoría.
+
 ## 1.8.6
 
 - Guard registra los impactos por zona de la víctima evaluada en los logs de Aimbot y de observaciones de comunes. Varios perdigones mantienen una sola evaluación por disparo. Se conservan los criterios de detección y sanción.

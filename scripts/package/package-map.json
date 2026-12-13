@@ -32,7 +32,8 @@
                 "01_create_guard_events.sql",
                 "02_create_guard_aim_samples.sql",
                 "03_add_guard_detection_ticks.sql",
-                "04_add_guard_detection_hits.sql"
+                "04_add_guard_detection_hits.sql",
+                "05_add_guard_detection_classes.sql"
               ]
             },
             "mysql": {

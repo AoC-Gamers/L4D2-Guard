@@ -170,6 +170,16 @@ forward void L4D2Guard_OnAudit(int client, const char[] detector, int dispositio
  */
 native int L4D2Guard_GetAuditHits(int client, char[] json, int length);
 
+#define L4D2_GUARD_CLASS_LENGTH 16
+
+/**
+ * During an Aimbot or Aimlock audit, read the target's infected class.
+ * Pass first=true for the first Aimlock sample. Returns false and clears
+ * name if absent, outside the matching audit or the buffer is too small.
+ * Available since Guard 1.8.7.
+ */
+native bool L4D2Guard_GetAuditInfectedClass(int client, char[] name, int length, bool first = false);
+
 #if !defined L4D2_GUARD_PROVIDER
 public SharedPlugin __pl_l4d2_guard =
 {
@@ -185,6 +195,7 @@ public SharedPlugin __pl_l4d2_guard =
 public void __pl_l4d2_guard_SetNTVOptional()
 {
 	MarkNativeAsOptional("L4D2Guard_GetAuditHits");
+	MarkNativeAsOptional("L4D2Guard_GetAuditInfectedClass");
 	MarkNativeAsOptional("L4D2Guard_GetTrackingSnapshot");
 	MarkNativeAsOptional("L4D2Guard_GetDetectionDetails");
 	MarkNativeAsOptional("L4D2Guard_GetDetectionContext");

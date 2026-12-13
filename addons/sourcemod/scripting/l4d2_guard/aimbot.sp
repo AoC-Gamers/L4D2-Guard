@@ -153,6 +153,7 @@ void event_death_shared(int userid, int client, int victim, bool common, Event e
 	int counts[GUARD_HIT_GROUPS];
 	hit_snapshot(client, EntIndexToEntRef(victim), counts);
 	pack.WriteCellArray(counts, sizeof(counts));
+	pack.WriteCell(aim_infected_class(victim));
 }
 
 public Action timer_check_aimbot(Handle timer, DataPack pack)
@@ -298,15 +299,17 @@ public Action timer_check_aimbot(Handle timer, DataPack pack)
 		bool headshot = pack.ReadCell() != 0;
 		int counts[GUARD_HIT_GROUPS];
 		pack.ReadCellArray(counts, sizeof(counts));
+		L4D2ZombieClassType infectedClass = view_as<L4D2ZombieClassType>(pack.ReadCell());
 		aimbot_flagged[target]++;
-		l4d2_guard_detected_aimbot(client, delta, total_delta, detected, target, weapon, headshot, killpos, deathpos, counts);
+		l4d2_guard_detected_aimbot(client, delta, total_delta, detected, target, weapon, headshot, killpos, deathpos, counts, infectedClass);
 	}
 
 	return Plugin_Continue;
 }
 
 static void l4d2_guard_detected_aimbot(int client, float delta, float td, int flags, L4D2GuardTarget target, const char[] weapon, bool headshot,
-	const float playerPos[3], const float targetPos[3], const int counts[GUARD_HIT_GROUPS])
+	const float playerPos[3], const float targetPos[3], const int counts[GUARD_HIT_GROUPS],
+	L4D2ZombieClassType infectedClass)
 {
 	if (playerinfo_banned_flags[client][CHEAT_AIMBOT])
 		return;
@@ -374,12 +377,13 @@ static void l4d2_guard_detected_aimbot(int client, float delta, float td, int fl
 			line_buffer, sDetails);
 
 		hit_append_log(record, counts);
+		aim_append_classes(record, infectedClass);
 		l4d2_guard_log(true, record);
 
 		if (g_cvLogExtra.IntValue == 2)
 			l4d2_guard_log_extra(client);
 	}
-	L4D2Guard_EmitAudit(client, "aimbot", aimbot_detection[client], float(flags), td, counts);
+	L4D2Guard_EmitAudit(client, "aimbot", aimbot_detection[client], float(flags), td, counts, infectedClass);
 
 	int banThreshold = g_cvAimbot.IntValue;
 	if (banThreshold > 1 && aimbot_detection[client] >= banThreshold

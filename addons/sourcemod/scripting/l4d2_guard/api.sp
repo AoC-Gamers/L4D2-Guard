@@ -160,12 +160,27 @@ public int Native_L4D2GuardGetTrackingSnapshot(Handle plugin, int numParams)
 }
 
 // Scope the optional metadata to the synchronous forward, including nested audits.
-static int auditHitClient;
+static int auditClient;
 static int auditHitCounts[GUARD_HIT_GROUPS];
+static L4D2ZombieClassType auditClass, auditFirstClass;
+
+public int Native_L4D2GuardGetAuditInfectedClass(Handle plugin, int numParams)
+{
+	int length = GetNativeCell(3);
+	if (length < 1)
+		return false;
+	char name[L4D2_GUARD_CLASS_LENGTH];
+	if (auditClient && GetNativeCell(1) == auditClient)
+		aim_class_name(GetNativeCell(4) ? auditFirstClass : auditClass, name, sizeof(name));
+	if (strlen(name) >= length)
+		name[0] = 0;
+	SetNativeString(2, name, length);
+	return name[0] != 0;
+}
 
 public int Native_L4D2GuardGetAuditHits(Handle plugin, int numParams)
 {
-	if (!auditHitClient || GetNativeCell(1) != auditHitClient)
+	if (!auditClient || GetNativeCell(1) != auditClient)
 		return 0;
 
 	char json[L4D2_GUARD_HITS_LENGTH];
@@ -177,16 +192,21 @@ public int Native_L4D2GuardGetAuditHits(Handle plugin, int numParams)
 }
 
 void L4D2Guard_EmitAudit(int client, const char[] detector, int disposition, float data1 = 0.0, float data2 = 0.0,
-		const int counts[GUARD_HIT_GROUPS] = {0, ...})
+		const int counts[GUARD_HIT_GROUPS] = {0, ...},
+		L4D2ZombieClassType infectedClass = L4D2ZombieClass_None,
+		L4D2ZombieClassType firstInfectedClass = L4D2ZombieClass_None)
 {
 	if (g_AuditForward.FunctionCount == 0)
 		return;
 	float angles[3];
 	get_player_log_angles(client, 0, true, angles);
-	int previousClient = auditHitClient;
+	int previousClient = auditClient;
+	L4D2ZombieClassType previousClass = auditClass, previousFirstClass = auditFirstClass;
+	auditClass = infectedClass;
+	auditFirstClass = firstInfectedClass;
 	int previousCounts[GUARD_HIT_GROUPS];
 	previousCounts = auditHitCounts;
-	auditHitClient = client;
+	auditClient = client;
 	auditHitCounts = counts;
 	Call_StartForward(g_AuditForward);
 	Call_PushCell(client);
@@ -197,6 +217,8 @@ void L4D2Guard_EmitAudit(int client, const char[] detector, int disposition, flo
 	Call_PushArray(angles, sizeof(angles));
 	Call_PushString(PLUGIN_VERSION);
 	Call_Finish();
-	auditHitClient = previousClient;
+	auditClass = previousClass;
+	auditFirstClass = previousFirstClass;
+	auditClient = previousClient;
 	auditHitCounts = previousCounts;
 }

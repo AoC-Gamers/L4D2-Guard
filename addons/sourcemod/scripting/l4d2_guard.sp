@@ -42,6 +42,7 @@
 #include "l4d2_guard/logging.sp"
 
 #include "l4d2_guard/hitgroups.sp"
+#include "l4d2_guard/infected_class.sp"
 #include "l4d2_guard/common_aim.sp"
 #include "l4d2_guard/aimbot.sp"
 #include "l4d2_guard/aimlock.sp"
@@ -158,6 +159,7 @@ public APLRes AskPluginLoad2(Handle hMyself, bool bLate, char[] sError, int err_
 	CreateNative("L4D2Guard_GetDetectionDetails", Native_L4D2GuardGetDetectionDetails);
 	CreateNative("L4D2Guard_GetDetectionContext", Native_L4D2GuardGetDetectionContext);
 	CreateNative("L4D2Guard_GetAuditHits", Native_L4D2GuardGetAuditHits);
+	CreateNative("L4D2Guard_GetAuditInfectedClass", Native_L4D2GuardGetAuditInfectedClass);
 	RegPluginLibrary("l4d2_guard");
 
 	/* Build the log path for the file in case the user has overridden sm_basepath. */

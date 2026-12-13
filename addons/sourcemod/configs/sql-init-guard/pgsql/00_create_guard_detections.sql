@@ -28,5 +28,7 @@ CREATE TABLE IF NOT EXISTS guard_detections (
     server_tick INTEGER,
     demo_tick INTEGER,
     hit_count INTEGER,
-    hitgroups TEXT
+    hitgroups TEXT,
+    infected_class VARCHAR(16),
+    first_infected_class VARCHAR(16)
 );

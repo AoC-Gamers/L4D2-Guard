@@ -82,6 +82,7 @@ constexpr int Path_SM = 0;
 constexpr int Native_L4D2GuardGetTrackingSnapshot = 6;
 constexpr int Native_L4D2GuardGetDetectionContext = 8;
 constexpr int Native_L4D2GuardGetAuditHits = 9;
+constexpr int Native_L4D2GuardGetAuditInfectedClass = 10;
 constexpr int Native_L4D2GuardGetDetectionDetails = 7;
 void FormatEx(char* buffer, int length, const char* format, const char* value) {
     std::snprintf(buffer, length, format, value);
@@ -101,7 +102,7 @@ int main() {
     engine = Engine_Left4Dead2;
     assert(AskPluginLoad2(0, true, error, sizeof(error)) == APLRes_Success);
     assert((libraries == std::vector<std::string>{"l4d2_guard"}));
-    assert(natives == 4);
+    assert(natives == 5);
     assert(std::string(log_file) == "logs/l4d2_guard.log");
     assert(g_Runtime.lateLoad);
 }

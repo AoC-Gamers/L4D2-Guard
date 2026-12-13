@@ -31,7 +31,7 @@ public Plugin myinfo =
 	name = "L4D2 Guard SQL",
 	author = "J_Tanzanite, lechuga",
 	description = "Stores Guard audit events in MySQL, PostgreSQL or SQLite",
-	version = "1.2.0"
+	version = "1.3.0"
 };
 
 ConVar g_cvDatabase;
@@ -145,7 +145,8 @@ public void OnDatabaseConnected(Database db, const char[] error, any generation)
 		... "choke_out FLOAT NOT NULL, "
 		... "connection_ticktime FLOAT NOT NULL, "
 		... "game_ticktime FLOAT NOT NULL, "
-		... "guard_version varchar(20) NOT NULL, server_tick INTEGER, demo_tick INTEGER, hit_count INTEGER, hitgroups TEXT)", generation);
+		... "guard_version varchar(20) NOT NULL, server_tick INTEGER, demo_tick INTEGER, hit_count INTEGER, hitgroups TEXT, "
+		... "infected_class VARCHAR(16), first_infected_class VARCHAR(16))", generation);
 	delete db;
 }
 
@@ -176,30 +177,32 @@ public void OnAuditColumnsRead(Database db, DBResultSet results, const char[] er
 		return;
 	}
 
+	static const char columns[][] = {
+		"server_tick", "demo_tick", "hit_count", "hitgroups", "infected_class", "first_infected_class"
+	};
+	static const char migrations[][] = {
+		"ALTER TABLE guard_detections ADD COLUMN server_tick INTEGER",
+		"ALTER TABLE guard_detections ADD COLUMN demo_tick INTEGER",
+		"ALTER TABLE guard_detections ADD COLUMN hit_count INTEGER",
+		"ALTER TABLE guard_detections ADD COLUMN hitgroups TEXT",
+		"ALTER TABLE guard_detections ADD COLUMN infected_class VARCHAR(16)",
+		"ALTER TABLE guard_detections ADD COLUMN first_infected_class VARCHAR(16)"
+	};
 	int field;
-	bool hasServerTick = results.FieldNameToNum("server_tick", field);
-	bool hasDemoTick = results.FieldNameToNum("demo_tick", field);
-	bool hasHitCount = results.FieldNameToNum("hit_count", field);
-	bool hasHitgroups = results.FieldNameToNum("hitgroups", field);
-	if (hasServerTick && hasDemoTick && hasHitCount && hasHitgroups) {
-		guard_db = view_as<Database>(CloneHandle(db));
-		connecting = false;
+	for (int i = 0; i < sizeof(columns); i++) {
+		if (results.FieldNameToNum(columns[i], field))
+			continue;
+		if (schemaAttempts >= sizeof(columns)) {
+			connecting = false;
+			LogError("Missing column '%s' in '%s'. Grant ALTER or migrate guard_detections before reloading.", columns[i], selectedConfig);
+			return;
+		}
+		schemaAttempts++;
+		db.Query(OnAuditColumnAdded, migrations[i], generation);
 		return;
 	}
-	if (schemaAttempts >= 4) {
-		connecting = false;
-		LogError("Missing audit columns in '%s'. Grant ALTER or migrate guard_detections before reloading.", selectedConfig);
-		return;
-	}
-	schemaAttempts++;
-	if (!hasServerTick)
-		db.Query(OnAuditColumnAdded, "ALTER TABLE guard_detections ADD COLUMN server_tick INTEGER", generation);
-	else if (!hasDemoTick)
-		db.Query(OnAuditColumnAdded, "ALTER TABLE guard_detections ADD COLUMN demo_tick INTEGER", generation);
-	else if (!hasHitCount)
-		db.Query(OnAuditColumnAdded, "ALTER TABLE guard_detections ADD COLUMN hit_count INTEGER", generation);
-	else
-		db.Query(OnAuditColumnAdded, "ALTER TABLE guard_detections ADD COLUMN hitgroups TEXT", generation);
+	guard_db = view_as<Database>(CloneHandle(db));
+	connecting = false;
 }
 
 public void OnAuditColumnAdded(Database db, DBResultSet results, const char[] error, any generation)
@@ -234,6 +237,11 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 	char hitgroups[L4D2_GUARD_HITS_LENGTH];
 	if (GetFeatureStatus(FeatureType_Native, "L4D2Guard_GetAuditHits") == FeatureStatus_Available)
 		hitCount = L4D2Guard_GetAuditHits(client, hitgroups, sizeof(hitgroups));
+	char infectedClass[L4D2_GUARD_CLASS_LENGTH], firstInfectedClass[L4D2_GUARD_CLASS_LENGTH];
+	if (GetFeatureStatus(FeatureType_Native, "L4D2Guard_GetAuditInfectedClass") == FeatureStatus_Available) {
+		L4D2Guard_GetAuditInfectedClass(client, infectedClass, sizeof(infectedClass));
+		L4D2Guard_GetAuditInfectedClass(client, firstInfectedClass, sizeof(firstInfectedClass), true);
+	}
 	char sql_buffer[3072];
 
 	guard_db.Format(sql_buffer, sizeof(sql_buffer), "INSERT INTO guard_detections("
@@ -262,7 +270,7 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 		... "choke_out, "
 		... "connection_ticktime, "
 		... "game_ticktime, "
-		... "guard_version, server_tick, demo_tick, hit_count, hitgroups) "
+		... "guard_version, server_tick, demo_tick, hit_count, hitgroups, infected_class, first_infected_class) "
 		... "VALUES("
 		... "'%s', "
 		... "'%s', "
@@ -289,7 +297,7 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 		... "'%f', "
 		... "'%f', "
 		... "'%f', "
-		... "'%s', %d, NULLIF(%d, -1), NULLIF(%d, 0), NULLIF('%s', ''))",
+		... "'%s', %d, NULLIF(%d, -1), NULLIF(%d, 0), NULLIF('%s', ''), NULLIF('%s', ''), NULLIF('%s', ''))",
 		name,
 		steamid,
 		ip,
@@ -315,7 +323,7 @@ public void L4D2Guard_OnAudit(int client, const char[] cheat, int detection, flo
 		GetClientAvgChoke(client, NetFlow_Outgoing),
 		GetClientTime(client),
 		GetGameTime(),
-		version, serverTick, demoTick, hitCount, hitgroups);
+		version, serverTick, demoTick, hitCount, hitgroups, infectedClass, firstInfectedClass);
 	guard_db.Query(OnDetectionInserted, sql_buffer);
 }
 
