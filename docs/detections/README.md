@@ -1,5 +1,11 @@
 # Detecciones e integración de L4D2 Guard
 
+Con `l4d2_guard_cheat_warning 1`, los administradores ven el recuento y el
+umbral efectivo de Aimbot y Aimlock (por ejemplo, `2/5`). El mínimo es 5.
+Con bans desactivados, en modo de solo registro o para Bhop se muestra
+solo el recuento. Alcanzar el umbral no confirma la aplicación del ban.
+
+
 L4D2 Guard es un anticheat para Left 4 Dead 2 que funciona sobre SourceMod.
 
 ## Detecciones actuales

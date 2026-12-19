@@ -37,9 +37,23 @@ void l4d2_guard_warn_admins(int client, int cheat, int detections)
 	if (!GetClientName(client, name, sizeof(name)))
 		strcopy(name, sizeof(name), "[NAME_ERROR]");
 	
+	int threshold;
+	if (g_cvBan.BoolValue) {
+		if (cheat == CHEAT_AIMBOT && g_cvAimbot.IntValue > 1)
+			threshold = g_cvAimbot.IntValue < AIMBOT_BAN_MIN ? AIMBOT_BAN_MIN : g_cvAimbot.IntValue;
+		else if (cheat == CHEAT_AIMLOCK && g_cvAimlock.IntValue > 1)
+			threshold = g_cvAimlock.IntValue < AIMLOCK_BAN_MIN ? AIMLOCK_BAN_MIN : g_cvAimlock.IntValue;
+	}
+
+	char progress[24];
+	if (threshold > 0)
+		FormatEx(progress, sizeof(progress), "%d/%d", detections, threshold);
+	else
+		IntToString(detections, progress, sizeof(progress));
+
 	for (int i = 0; i < n; i++)
 		CPrintToChat(admins[i], "%t %t",
-			"Prefix", "admin_chat_warning_generic", name, type, detections);
+			"Prefix", "admin_chat_warning_generic", name, type, progress);
 }
 
 /* Useless Todo: I should update this soon... But I won't :P */
