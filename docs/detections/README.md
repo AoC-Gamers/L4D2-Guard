@@ -217,8 +217,7 @@ El evento de log `common_aim_observation` identifica los blancos por referencias
 
 ## Eventos del juego
 
-Los hooks de L4D2 Guard se contrastan con las declaraciones de Left 4 Dead 2
-recogidas en el [catálogo de eventos](../l4d2_game_events.json).
+La tabla muestra qué campos lee L4D2 Guard en cada evento y para qué los usa.
 
 | Evento | Campos que lee L4D2 Guard | Uso |
 | --- | --- | --- |
