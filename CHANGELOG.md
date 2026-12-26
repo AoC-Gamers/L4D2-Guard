@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Desarrollo
+
+- En Linux local, `make deps-smx` reutiliza paquetes de SourceMod de la caché compartida si el servidor confirma el ETag y el SHA-256 local coincide. Cada proyecto conserva su propia copia de los compiladores y los includes.
+
 ## 1.8.8
 
 - El native opcional `L4D2Guard_GetDetectionEvidence` entrega la categoría, las clases y los impactos disponibles por ID de detección, incluso antes de abrir el seguimiento.

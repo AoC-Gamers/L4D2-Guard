@@ -89,3 +89,22 @@ un formato distinto de `mayor.menor`.
 GitHub Actions ejecuta las fases de Make y conserva un ZIP por SHA. En eventos `push`, `publish-channel` publica el ZIP con el nombre del canal y después avanza su etiqueta. Las pull requests generan artefactos temporales.
 
 El [workflow de releases versionadas](../../.github/workflows/release.yml) conserva el prefijo de tags y los nombres de ZIP del proyecto.
+
+## Caché local de SourceMod en Linux
+
+`make deps-smx` guarda los paquetes por SHA-256 en
+`${XDG_CACHE_HOME:-$HOME/.cache}/sourcemod`. Usa `SMX_CACHE_DIR` con una ruta
+absoluta externa a los proyectos para cambiar la ubicación. Las preparaciones
+que usan la misma caché se serializan. El SDK se prepara en un directorio
+temporal antes de reemplazar `.deps/smx/sourcemod-linux`. Esta ruta se reserva para
+dependencias generadas. Solo se instalan `spcomp`, `spcomp64` e `include/`
+en el subdirectorio habitual `addons/sourcemod/scripting/`.
+
+Guard consulta la URL de la serie solicitada en cada `make deps-smx`. Con un ETag fuerte y el archivo íntegro puede reutilizar los bytes si el servidor responde 304. Sin ese validador vuelve a obtener el paquete. El SHA-256 identifica el contenido local, pero no fija la versión de la rama móvil. `SOURCEMOD_ARCHIVE_URL` permite indicar otro origen, incluido un archivo local mediante `file://`.
+
+`make build-smx` usa la copia privada y puede ejecutarse sin la caché una vez
+preparadas las dependencias. No limpies ni reconstruyas el SDK durante el build.
+Para volver al SDK completo, ejecuta `make deps-smx SMX_CACHE_DIR=off`.
+CI y Windows mantienen la extracción completa. La caché externa persiste hasta
+que el usuario la retire. Para probar el adaptador sin red, ejecuta
+`python3 tests/local/test_smx_cache.py`.
